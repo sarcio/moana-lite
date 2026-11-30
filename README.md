@@ -39,7 +39,7 @@ On Java 8 or later the JDK's javac is used, so a **JDK** (not only a JRE) is nee
     $ java -jar moana.jar -s -i [IP] -p [Port]
 
   * `-s` : Start the embedded Jetty web server
-  * `-i` : Listen IP address for the embedded Jetty web server
+  * `-i` : Listen IP address for the embedded Jetty web server (default: all interfaces)
   * `-p` : Listen port for the embedded Jetty web server
 
 Then open `http://[IP]:[Port]/dashboard/overview`.

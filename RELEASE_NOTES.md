@@ -1,5 +1,21 @@
 # Release notes
 
+## v0.2.7 (2026-11-30)
+
+### Security
+  * The `-i` option now sets the bind address. Before, the server listened on all interfaces even with `-i 127.0.0.1`.
+    Without `-i` it still listens on all interfaces.
+  * The WebSocket server no longer relays messages from clients to every connected dashboard. Before, any client
+    could push HTML or script into other users' overview pages. The overview pages now show WebSocket data as text
+    (`textContent`) instead of HTML.
+
+### Fixed
+  * A WebSocket send failure on one connection no longer stops updates to the other connections. The failed
+    connection is dropped.
+  * Options without a value (`-p`, `-i`, `-dl`) no longer crash with ArrayIndexOutOfBoundsException. Missing,
+    non-numeric or out-of-range values (port 1-65535) print an error and the usage, and exit with code 1.
+  * The help text lists the options that are actually supported (`-d`, `-dl` added; `-f`, `-mr` removed).
+
 ## v0.2.6 (2026-11-30)
 
 ### Fixed

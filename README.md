@@ -71,6 +71,9 @@ e.g.
     url:crm.moana.sarc.io.test:80:/crm/login.do:MOANA_CRM_LOGIN
 
 
+Sample config files are in [conf/](conf/). Copy them next to `moana.jar` and edit.
+
+
 ## Release notes
 
 See [RELEASE_NOTES.md](RELEASE_NOTES.md).

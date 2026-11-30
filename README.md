@@ -15,7 +15,7 @@ A small, agentless monitor that shows the status of JVMs (Tomcat), web servers a
 
 ## Require
 
-  * JRE (Java Runtime Environment) 1.6+
+  * Java 6 or later (Java 5 is not supported)
   * HTTP port for the embedded Jetty server
   * Disk space under the moana directory to store several kinds of data
 
@@ -25,7 +25,9 @@ A small, agentless monitor that shows the status of JVMs (Tomcat), web servers a
 |------|--------|
 | 8 (JDK) | Tested: collector and all dashboard pages work (Temurin 8) |
 | 17, 25 (JDK) | Tested: collector and all dashboard pages work (tested with OpenJDK 17.0.17 and 25.0.2) |
-| 6, 7 | Built as Java 6 bytecode, **not tested yet** |
+| 7 (JRE) | Tested: collector and all dashboard pages work (OpenJDK 1.7.0_201 JRE, bundled JDT compiler for JSPs) |
+| 6 | Built as Java 6 bytecode, **not tested yet** |
+| 5 or older | Not supported (`UnsupportedClassVersionError`; Jetty 8, Guava and Jasper need Java 6) |
 | JRE without javac (8 or later) | Not tested. JSPs fall back to the bundled JDT compiler, which cannot read Java 8+ class files, so a JDK is required on Java 8 or later |
 
 JSP pages are compiled at runtime. On Java 6 and 7 the bundled JDT compiler is used (the original behavior).

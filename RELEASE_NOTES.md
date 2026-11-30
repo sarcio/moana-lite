@@ -1,5 +1,17 @@
 # Release notes
 
+## v0.2.6 (2026-11-30)
+
+### Fixed
+  * Comment lines in `list.conf` that contain colons (for example `# type:IP:Port:URI:Name`) no longer stop loading
+    the whole list with a NumberFormatException. Lines starting with `#` and empty lines are skipped.
+  * The List links of the mobile overview (`/dashboard/list?product=...`) returned HTTP 500. The list page now
+    accepts both `p` and `product`, and shows the WEB list when neither is given.
+
+### Tested
+  * Java 7 (OpenJDK 1.7.0_201 JRE): collector and dashboard pages work.
+  * Java 5: not supported (the jar is Java 6 bytecode).
+
 ## v0.2.5 (2026-11-30)
 
 ### Fixed

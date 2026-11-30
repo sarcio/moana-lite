@@ -1,5 +1,18 @@
 # Release notes
 
+## v0.2.5 (2026-11-30)
+
+### Fixed
+  * Starting without `-s` no longer waits forever for the HTTP server. The wait only happens when the server is enabled,
+    and a Jetty start failure now stops the process with an error instead of being reported as started.
+    With the server off, console sending is skipped but event files are still written.
+  * Fixed a heap leak in the httpd/nginx monitor (every response was appended to an unused buffer).
+  * The all-events list and the problem list no longer share one queue (problems no longer showed up twice,
+    normal events no longer showed up in the problem list). Lists are returned as snapshots.
+  * Response-time history: hour/minute parsing no longer strips every zero (10 became 1, 00 threw an exception),
+    and the previous-day view uses the 10-minute slot (`minute / 10`) instead of the raw minute.
+  * URL monitor: a read failure after HTTP 200 is now shown as an error instead of OK.
+
 ## v0.2.4 (2026-11-30)
 
 The source of v0.2.3 was lost, so this version was rebuilt by decompiling the 2016 jar and

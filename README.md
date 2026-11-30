@@ -5,7 +5,7 @@ Monitor and Alarm
 A small, agentless monitor that shows the status of JVMs (Tomcat), web servers and URLs on one dashboard.
 
 
-## Support
+## Supported targets
 
   * Tomcat 7+ (requires jmon, see `jmon.war`)
   * Apache HTTP Server 2.2+ (requires mod_status)
@@ -13,7 +13,7 @@ A small, agentless monitor that shows the status of JVMs (Tomcat), web servers a
   * URL
 
 
-## Require
+## Requirements
 
   * Java 6 or later (Java 5 is not supported)
   * HTTP port for the embedded Jetty server
@@ -75,7 +75,7 @@ Moana reads `conf/` and writes `data/` and `logs/` under the directory it is sta
 (or under `-Dmoana.home=/path`).
 
 
-## Configure
+## Configuration
 
   * conf/moana.conf
   * conf/list.conf
@@ -100,7 +100,7 @@ Moana reads `conf/` and writes `data/` and `logs/` under the directory it is sta
 
 ### Login
 
-Set `auth.user` and `auth.password` in `moana.conf` to ask for a login. Pages, data and the live
+Set `auth.user` and `auth.password` in `moana.conf` to enable authentication. Pages, data and the live
 connection then all need it. The password can be written as `sha256:<hex>` instead of plain text
 (`printf '%s' 'password' | shasum -a 256`). Sessions are kept in memory, so a restart signs everyone out.
 The login is sent in clear text unless a TLS proxy is put in front of moana.

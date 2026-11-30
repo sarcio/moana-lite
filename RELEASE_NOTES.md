@@ -1,5 +1,45 @@
 # Release notes
 
+## v0.3.0 (2026-11-30)
+
+### Added
+  * HTTPS targets: the `https` option in `list.conf`, and `insecure` to accept self-signed or internal certificates.
+  * Slow status: a target that answers slower than its threshold (`slow=<ms>` in `list.conf`, or `mon.slow.ms`
+    in `moana.conf` for all) is shown as Slow and listed with the problems. Off by default.
+  * Optional login: set `auth.user` and `auth.password` in `moana.conf`. Pages, data, static files and the
+    WebSocket then need the session cookie from `/login`.
+  * `/dashboard/state` returns the current status of every target as JSON (`?k=event`, `?k=problem` for the recent lines).
+  * `/` goes to the overview.
+
+### Changed
+  * The dashboard was rewritten. One layout for desktop and phone (the separate mobile page is gone), light and
+    dark theme, and no JavaScript libraries (jQuery, Chart.js and the others were removed).
+  * Overview: what is down or slow now is listed at the top with how long, each target is a tile, and the page
+    shows the current state as soon as it opens instead of waiting for the next checks.
+  * The live connection reconnects by itself and the page shows when it is disconnected (before: an alert box
+    and a page that silently stopped).
+  * The WebSocket address is taken from the page address, so the live updates also work through a proxy or
+    when moana listens on all interfaces.
+  * Instance pages: one page for all products, native date inputs, min / avg / max next to each chart.
+  * Unknown HTTP status codes are shown as `HTTP <code>` instead of an empty text. A failed URL check shows
+    the error name instead of `DOWN`.
+
+### Fixed
+  * Security: the start and end date of the instance page were written into the page unescaped (script
+    injection through a link). The page no longer writes request values into its HTML.
+  * Security: `/dashboard/data` used the product, id and dates of the request in a file path without checking
+    them. Only known instances and `yyyyMMdd` dates are accepted now.
+  * The "Destory" button that removed the response chart is gone.
+
+### Tested
+  * Java 6 (Zulu 1.6.0_119), 7 (OpenJDK 1.7.0_201 JRE), 8 (Temurin) and 17 (OpenJDK 17.0.17): the collector, every
+    dashboard page and the data requests work. Login was checked on Java 6 and 8.
+  * HTTPS targets work on Java 7, 8 and 17. On Java 6 they fail when the server needs TLS 1.1 or later.
+
+### Not tested
+  * Java 25 with this version (v0.2.7 was tested on it).
+  * The reconnect of the live connection was not exercised in a browser.
+
 ## v0.2.7 (2026-11-30)
 
 ### Security

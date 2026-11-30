@@ -16,9 +16,20 @@ A small, agentless monitor that shows the status of JVMs (Tomcat), web servers a
 ## Require
 
   * JRE (Java Runtime Environment) 1.6+
-  * A JDK is needed on Java 8 or later (JSPs are compiled at runtime)
   * HTTP port for the embedded Jetty server
   * Disk space under the moana directory to store several kinds of data
+
+### Tested Java versions
+
+| Java | Status |
+|------|--------|
+| 8 (JDK) | Tested: collector and all dashboard pages work (Temurin 8) |
+| 6, 7 | Built as Java 6 bytecode, **not tested yet** |
+| 9 or later | Collector and `/dashboard/response` work, but the JSP pages (overview, list, event, ...) fail. **Known issue** |
+| 8 JRE without javac | Not tested. JSPs fall back to the bundled JDT compiler, which cannot read Java 8 class files, so a JDK is recommended on Java 8 |
+
+JSP pages are compiled at runtime. On Java 6 and 7 the bundled JDT compiler is used (the original behavior).
+On Java 8 the JDK's javac is used when it is available.
 
 
 ## Usage
@@ -58,3 +69,8 @@ e.g.
     nginx:192.168.2.103:80:/nginx_status:NGINX_1
     url:hr.moana.sarc.io.test:80:/hr/login.do:MOANA_HR_LOGIN
     url:crm.moana.sarc.io.test:80:/crm/login.do:MOANA_CRM_LOGIN
+
+
+## Release notes
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md).

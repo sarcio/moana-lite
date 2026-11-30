@@ -7,7 +7,7 @@ A small, agentless monitor that shows the status of JVMs (Tomcat), web servers a
 
 ## Support
 
-  * Tomcat 7+ (requires jmon, see `jmon.war`)
+  * Tomcat 7+ (requires jmon, see `release/jmon.war`)
   * Apache HTTP Server 2.2+ (requires mod_status)
   * Nginx (requires http_stub_status_module)
   * URL
@@ -24,12 +24,12 @@ A small, agentless monitor that shows the status of JVMs (Tomcat), web servers a
 | Java | Status |
 |------|--------|
 | 8 (JDK) | Tested: collector and all dashboard pages work (Temurin 8) |
+| 17, 25 (JDK) | Tested: collector and all dashboard pages work (tested with OpenJDK 17.0.17 and 25.0.2) |
 | 6, 7 | Built as Java 6 bytecode, **not tested yet** |
-| 9 or later | Collector and `/dashboard/response` work, but the JSP pages (overview, list, event, ...) fail. **Known issue** |
-| 8 JRE without javac | Not tested. JSPs fall back to the bundled JDT compiler, which cannot read Java 8 class files, so a JDK is recommended on Java 8 |
+| JRE without javac (8 or later) | Not tested. JSPs fall back to the bundled JDT compiler, which cannot read Java 8+ class files, so a JDK is required on Java 8 or later |
 
 JSP pages are compiled at runtime. On Java 6 and 7 the bundled JDT compiler is used (the original behavior).
-On Java 8 the JDK's javac is used when it is available.
+On Java 8 or later the JDK's javac is used, so a **JDK** (not only a JRE) is needed there.
 
 
 ## Usage

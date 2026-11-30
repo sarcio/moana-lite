@@ -14,6 +14,9 @@ fixing the problems found while testing it. Features, screens and the `list.conf
   * Fixed a crash when a monitored WAS is down (the collector thread ended).
   * Java 6 compatibility: replaced `getContentLengthLong()` (Java 7+) with `getContentLength()`.
   * JSPs are compiled with the JDK's javac when it is available (the bundled JDT cannot read Java 8 class files).
+  * Java 9 or later: the JSP pages work now. The JSP compiler level is chosen from the running Java (the old fixed
+    `-source/-target 1.5` is rejected by JDK 17+), the compile classpath is given explicitly, and the JSTL tag libraries
+    are referenced by TLD path (`/WEB-INF/tld/*.tld`) instead of being found by a classpath scan.
   * Static files and JSPs are loaded from the classpath, so the jar no longer needs the Eclipse jar-in-jar loader.
 
 ### Changed
@@ -21,8 +24,8 @@ fixing the problems found while testing it. Features, screens and the `list.conf
   * README: list.conf options, requirements and tested Java versions.
 
 ### Known issues
-  * Java 9 or later: the JSP pages fail (the JSP compiler options and the JSTL tag libraries are not compatible). See the table in README.
   * Java 6 and 7 are not tested yet.
+  * Java 8 or later needs a JDK (a JRE without javac is not supported for the JSP pages).
 
 ## v0.2.3 (2016-09-24)
 

@@ -1,113 +1,90 @@
-# Release notes
+# 릴리스 노트
+
+버전 번호는 버그 수정이면 끝자리, 기능이나 동작이 바뀌면 가운데 자리를 올립니다.
 
 ## v0.3.0 (2026-11-30)
 
 ### Added
-  * HTTPS targets: the `https` option in `list.conf`, and `insecure` to accept self-signed or internal certificates.
-  * Slow status: a target that answers slower than its threshold (`slow=<ms>` in `list.conf`, or `mon.slow.ms`
-    in `moana.conf` for all) is shown as Slow and listed with the problems. Off by default.
-  * Optional login: set `auth.user` and `auth.password` in `moana.conf`. Pages, data, static files and the
-    WebSocket then need the session cookie from `/login`.
-  * `/dashboard/state` returns the current status of every target as JSON (`?k=event`, `?k=problem` for the recent lines).
-  * `/` goes to the overview.
+- HTTPS 대상: `list.conf`의 `https` 옵션, 자체 서명이나 사내 인증서를 허용하는 `insecure` 옵션
+- 느림 상태: 기준보다 늦게 응답한 대상(`list.conf`의 `slow=<ms>`, 또는 전체에 적용하는 `moana.conf`의 `mon.slow.ms`)을 Slow로 표시하고 장애 목록에 넣습니다. 기본은 꺼져 있습니다.
+- 선택 로그인: `moana.conf`에 `auth.user`, `auth.password`를 설정하면 화면, 데이터, 정적 파일, 웹소켓이 `/login`에서 받은 세션 쿠키를 요구합니다.
+- `/dashboard/state`가 모든 대상의 현재 상태를 JSON으로 돌려줍니다(`?k=event`, `?k=problem`은 최근 기록).
+- `/`로 접속하면 Overview로 이동합니다.
 
 ### Changed
-  * The dashboard was rewritten. One layout for desktop and phone (the separate mobile page is gone), light and
-    dark theme, and no JavaScript libraries (jQuery, Chart.js and the others were removed).
-  * Overview: what is down or slow now is listed at the top with how long, each target is a tile, and the page
-    shows the current state as soon as it opens instead of waiting for the next checks.
-  * The live connection reconnects by itself and the page shows when it is disconnected (before: an alert box
-    and a page that silently stopped).
-  * The WebSocket address is taken from the page address, so the live updates also work through a proxy or
-    when moana listens on all interfaces.
-  * Instance pages: one page for all products, native date inputs, min / avg / max next to each chart.
-  * Unknown HTTP status codes are shown as `HTTP <code>` instead of an empty text. A failed URL check shows
-    the error name instead of `DOWN`.
+- 대시보드를 새로 작성했습니다. PC와 휴대폰이 같은 화면을 쓰고(별도 모바일 화면 삭제), 밝은 화면과 어두운 화면을 지원하며, JavaScript 라이브러리를 쓰지 않습니다(jQuery, Chart.js 등 삭제).
+- Overview: 지금 장애이거나 느린 대상을 맨 위에 지속 시간과 함께 보여 주고, 대상마다 타일로 표시하며, 다음 점검을 기다리지 않고 화면을 열자마자 현재 상태를 보여 줍니다.
+- 실시간 연결이 끊기면 스스로 다시 연결하고 끊긴 상태를 화면에 표시합니다(이전에는 경고 창이 뜨고 화면이 조용히 멈췄습니다).
+- 웹소켓 주소를 화면 주소에서 가져오므로 프록시를 거치거나 모든 인터페이스에서 수신할 때도 실시간 갱신이 동작합니다.
+- 인스턴스 화면: 모든 제품이 한 화면을 쓰고, 브라우저 기본 날짜 입력을 쓰며, 차트마다 최소, 평균, 최대를 보여 줍니다.
+- 알 수 없는 HTTP 상태 코드는 빈 문자열 대신 `HTTP <코드>`로 표시합니다. URL 점검이 실패하면 `DOWN` 대신 오류 이름을 보여 줍니다.
 
 ### Fixed
-  * Security: the start and end date of the instance page were written into the page unescaped (script
-    injection through a link). The page no longer writes request values into its HTML.
-  * Security: `/dashboard/data` used the product, id and dates of the request in a file path without checking
-    them. Only known instances and `yyyyMMdd` dates are accepted now.
-  * The "Destory" button that removed the response chart is gone.
+- 보안: 인스턴스 화면의 시작일과 종료일이 이스케이프 없이 화면에 들어가던 문제(링크를 통한 스크립트 삽입). 요청 값을 HTML에 넣지 않습니다.
+- 보안: `/dashboard/data`가 요청의 제품, ID, 날짜를 확인하지 않고 파일 경로에 쓰던 문제. 알려진 인스턴스와 `yyyyMMdd` 날짜만 받습니다.
+- 응답 차트를 지우던 "Destory" 버튼을 없앴습니다.
 
 ### Tested
-  * Java 6 (Zulu 1.6.0_119), 7 (OpenJDK 1.7.0_201 JRE), 8 (Temurin) and 17 (OpenJDK 17.0.17): the collector, every
-    dashboard page and the data requests work. Login was checked on Java 6 and 8.
-  * HTTPS targets work on Java 7, 8 and 17. On Java 6 they fail when the server needs TLS 1.1 or later.
+- Java 6 (Zulu 1.6.0_119), 7 (OpenJDK 1.7.0_201 JRE), 8 (Temurin), 17 (OpenJDK 17.0.17): 수집, 모든 대시보드 화면, 데이터 요청이 동작합니다. 로그인은 Java 6과 8에서 확인했습니다.
+- HTTPS 대상은 Java 7, 8, 17에서 동작합니다. Java 6에서는 서버가 TLS 1.1 이상을 요구하면 실패합니다.
 
 ### Not tested
-  * Java 25 with this version (v0.2.7 was tested on it).
-  * The reconnect of the live connection was not exercised in a browser.
+- 이 버전의 Java 25 실행(v0.2.7은 확인)
+- 브라우저에서 실시간 연결이 끊겼다가 다시 연결되는 동작
 
 ## v0.2.7 (2026-11-30)
 
 ### Security
-  * The `-i` option now sets the bind address. Before, the server listened on all interfaces even with `-i 127.0.0.1`.
-    Without `-i` it still listens on all interfaces.
-  * The WebSocket server no longer relays messages from clients to every connected dashboard. Before, any client
-    could push HTML or script into other users' overview pages. The overview pages now show WebSocket data as text
-    (`textContent`) instead of HTML.
+- `-i` 옵션이 수신 주소를 정합니다. 이전에는 `-i 127.0.0.1`을 줘도 모든 인터페이스에서 수신했습니다. `-i`가 없으면 지금도 모든 인터페이스에서 수신합니다.
+- 웹소켓 서버가 클라이언트에서 받은 메시지를 연결된 모든 대시보드로 중계하지 않습니다. 이전에는 아무 클라이언트나 다른 사용자의 Overview 화면에 HTML이나 스크립트를 넣을 수 있었습니다. Overview는 웹소켓 데이터를 HTML이 아닌 텍스트(`textContent`)로 표시합니다.
 
 ### Fixed
-  * A WebSocket send failure on one connection no longer stops updates to the other connections. The failed
-    connection is dropped.
-  * Options without a value (`-p`, `-i`, `-dl`) no longer crash with ArrayIndexOutOfBoundsException. Missing,
-    non-numeric or out-of-range values (port 1-65535) print an error and the usage, and exit with code 1.
-  * The help text lists the options that are actually supported (`-d`, `-dl` added; `-f`, `-mr` removed).
+- 한 연결에서 웹소켓 전송이 실패해도 다른 연결의 갱신이 멈추지 않습니다. 실패한 연결은 끊습니다.
+- 값 없이 준 옵션(`-p`, `-i`, `-dl`)이 ArrayIndexOutOfBoundsException으로 죽지 않습니다. 값이 없거나 숫자가 아니거나 범위(포트 1~65535)를 벗어나면 오류와 사용법을 출력하고 종료 코드 1로 끝납니다.
+- 도움말에 실제로 지원하는 옵션만 나옵니다(`-d`, `-dl` 추가, `-f`, `-mr` 삭제).
 
 ## v0.2.6 (2026-11-30)
 
 ### Fixed
-  * Comment lines in `list.conf` that contain colons (for example `# type:IP:Port:URI:Name`) no longer stop loading
-    the whole list with a NumberFormatException. Lines starting with `#` and empty lines are skipped.
-  * The List links of the mobile overview (`/dashboard/list?product=...`) returned HTTP 500. The list page now
-    accepts both `p` and `product`, and shows the WEB list when neither is given.
+- `list.conf`에 콜론이 들어간 주석 줄(예: `# type:IP:Port:URI:Name`)이 있으면 NumberFormatException으로 목록 전체를 읽지 못하던 문제. `#`으로 시작하는 줄과 빈 줄은 건너뜁니다.
+- 모바일 Overview의 List 링크(`/dashboard/list?product=...`)가 HTTP 500을 돌려주던 문제. 목록 화면이 `p`와 `product`를 모두 받고, 둘 다 없으면 WEB 목록을 보여 줍니다.
 
 ### Tested
-  * Java 7 (OpenJDK 1.7.0_201 JRE): collector and dashboard pages work.
-  * Java 5: not supported (the jar is Java 6 bytecode).
+- Java 7 (OpenJDK 1.7.0_201 JRE): 수집과 대시보드 화면 동작
+- Java 5: 지원하지 않음(jar가 Java 6 바이트코드)
 
 ## v0.2.5 (2026-11-30)
 
 ### Fixed
-  * Starting without `-s` no longer waits forever for the HTTP server. The wait only happens when the server is enabled,
-    and a Jetty start failure now stops the process with an error instead of being reported as started.
-    With the server off, console sending is skipped but event files are still written.
-  * Fixed a heap leak in the httpd/nginx monitor (every response was appended to an unused buffer).
-  * The all-events list and the problem list no longer share one queue (problems no longer showed up twice,
-    normal events no longer showed up in the problem list). Lists are returned as snapshots.
-  * Response-time history: hour/minute parsing no longer strips every zero (10 became 1, 00 threw an exception),
-    and the previous-day view uses the 10-minute slot (`minute / 10`) instead of the raw minute.
-  * URL monitor: a read failure after HTTP 200 is now shown as an error instead of OK.
+- `-s` 없이 시작하면 HTTP 서버를 끝없이 기다리던 문제. 서버를 켤 때만 기다리고, Jetty 시작에 실패하면 시작된 것으로 처리하지 않고 오류와 함께 종료합니다. 서버를 끄면 콘솔 전송은 건너뛰고 이벤트 파일은 계속 씁니다.
+- httpd, nginx 모니터의 메모리 누수(모든 응답을 쓰지 않는 버퍼에 계속 붙임)
+- 전체 이벤트 목록과 장애 목록이 큐 하나를 같이 쓰던 문제(장애가 두 번 나오고, 정상 이벤트가 장애 목록에 나옴). 목록은 복사본으로 돌려줍니다.
+- 응답시간 이력: 시와 분을 읽을 때 0을 모두 지우던 문제(10이 1이 되고 00은 예외), 전날 화면이 분 값 대신 10분 칸(`minute / 10`)을 쓰도록 수정
+- URL 모니터: HTTP 200 뒤에 읽기가 실패하면 OK가 아니라 오류로 표시합니다.
 
 ## v0.2.4 (2026-11-30)
 
-The source of v0.2.3 was lost, so this version was rebuilt by decompiling the 2016 jar and
-fixing the problems found while testing it. Features, screens and the `list.conf` format are unchanged.
+v0.2.3의 소스가 없어 2016년 jar를 디컴파일해 다시 만들고, 시험하면서 찾은 문제를 고친 버전입니다. 기능, 화면, `list.conf` 형식은 바뀌지 않았습니다.
 
 ### Fixed
-  * An empty URI in `list.conf` now falls back to `/server-status` (httpd) or `/nginx_status` (nginx).
-    Before, the default was never applied, nginx returned a normal page and the collector thread died with a NullPointerException.
-  * The collector thread no longer dies when the monitored server is down or returns an unexpected response; it is shown as an error (`X (...)`).
-  * A WAS that does not return JSON is shown as `X (InvalidResponse (not JSON))` instead of `O (OK)`.
-  * Fixed a NullPointerException at the first start (when `data/response/time.dat` does not exist yet).
-  * Fixed a crash when a monitored WAS is down (the collector thread ended).
-  * Java 6 compatibility: replaced `getContentLengthLong()` (Java 7+) with `getContentLength()`.
-  * JSPs are compiled with the JDK's javac when it is available (the bundled JDT cannot read Java 8 class files).
-  * Java 9 or later: the JSP pages work now. The JSP compiler level is chosen from the running Java (the old fixed
-    `-source/-target 1.5` is rejected by JDK 17+), the compile classpath is given explicitly, and the JSTL tag libraries
-    are referenced by TLD path (`/WEB-INF/tld/*.tld`) instead of being found by a classpath scan.
-  * Static files and JSPs are loaded from the classpath, so the jar no longer needs the Eclipse jar-in-jar loader.
+- `list.conf`의 URI가 비어 있으면 `/server-status`(httpd)나 `/nginx_status`(nginx)를 씁니다. 이전에는 기본값이 적용되지 않아 nginx가 일반 페이지를 돌려주고 수집 스레드가 NullPointerException으로 죽었습니다.
+- 대상 서버가 꺼져 있거나 예상과 다른 응답을 줘도 수집 스레드가 죽지 않고 오류(`X (...)`)로 표시합니다.
+- JSON을 돌려주지 않는 WAS를 `O (OK)` 대신 `X (InvalidResponse (not JSON))`로 표시합니다.
+- 처음 시작할 때(`data/response/time.dat`가 아직 없을 때)의 NullPointerException
+- 모니터링하는 WAS가 꺼졌을 때 수집 스레드가 끝나던 문제
+- Java 6 호환: `getContentLengthLong()`(Java 7 이상)을 `getContentLength()`로 바꿨습니다.
+- JDK의 javac가 있으면 그것으로 JSP를 컴파일합니다(내장 JDT는 Java 8 클래스 파일을 읽지 못함).
+- Java 9 이상에서 JSP 화면이 동작합니다. JSP 컴파일 수준을 실행 중인 Java에 맞추고(이전의 고정값 `-source/-target 1.5`는 JDK 17 이상이 거부), 컴파일 클래스패스를 직접 지정하며, JSTL 태그 라이브러리를 클래스패스 탐색 대신 TLD 경로(`/WEB-INF/tld/*.tld`)로 참조합니다.
+- 정적 파일과 JSP를 클래스패스에서 읽으므로 Eclipse jar-in-jar 로더가 필요 없습니다.
 
 ### Changed
-  * All libraries are included in a single `moana.jar` (it is no longer a jar-in-jar runnable jar).
-  * README: list.conf options, requirements and tested Java versions.
+- 모든 라이브러리를 `moana.jar` 하나에 넣었습니다(jar-in-jar 실행 파일이 아님).
+- README: `list.conf` 옵션, 요구사항, 테스트한 Java 버전
 
 ### Known issues
-  * Java 6 and 7 are not tested yet.
-  * Java 8 or later needs a JDK (a JRE without javac is not supported for the JSP pages).
+- Java 6, 7은 아직 확인하지 않았습니다.
+- Java 8 이상에서는 JDK가 필요합니다(javac 없는 JRE로는 JSP 화면이 동작하지 않음).
 
 ## v0.2.3 (2016-09-24)
 
-Original release (binary only).
+최초 배포(실행 파일만)

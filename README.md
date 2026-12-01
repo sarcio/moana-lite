@@ -1,6 +1,6 @@
 # moana
 
-Monitor and Alarm (v0.3.1)
+Monitor and Alarm (v0.3.2)
 
 Tomcat, 웹 서버(Apache HTTP Server, Nginx), URL의 상태를 에이전트 없이 수집해 한 대시보드에 보여주는 모니터링 도구입니다. 이 저장소에는 실행 파일(`moana.jar`, `jmon.war`)과 예시 설정만 있습니다.
 
@@ -12,13 +12,13 @@ Tomcat, 웹 서버(Apache HTTP Server, Nginx), URL의 상태를 에이전트 없
 JSP 화면은 실행 중에 컴파일합니다. Java 6, 7에서는 함께 들어 있는 JDT 컴파일러를, Java 8 이상에서는 JDK의 javac를 씁니다. 그래서 Java 8 이상에서는 JRE가 아니라 **JDK**가 필요합니다.
 
 ### 테스트한 Java 버전
-v0.3.1은 Java 6, 7, 8, 17에서 확인했습니다(로그인, 모든 대시보드 화면, 수집). 아래 표에서 버전을 적지 않은 결과는 v0.3.1 기준입니다. Java 25는 v0.3.1로 확인하지 않았습니다.
+v0.3.2는 Java 6, 7, 8, 17에서 확인했습니다(로그인, 모든 대시보드 화면, 수집). 아래 표에서 버전을 적지 않은 결과는 v0.3.2 기준입니다. Java 25는 v0.3.2로 확인하지 않았습니다.
 
 | Java | 결과 |
 |---|---|
 | 8 (JDK) | 수집, 모든 대시보드 화면, 로그인 정상 (Temurin 8) |
 | 17 (JDK) | 수집, 모든 대시보드 화면, 로그인 정상 (OpenJDK 17.0.17) |
-| 25 (JDK) | v0.2.7에서 확인 (OpenJDK 25.0.2), v0.3.1로는 다시 확인하지 않음 |
+| 25 (JDK) | v0.2.7에서 확인 (OpenJDK 25.0.2), v0.3.2로는 다시 확인하지 않음 |
 | 7 (JRE) | 수집, 모든 대시보드 화면, 로그인 정상 (OpenJDK 1.7.0_201 JRE, JSP는 내장 JDT 컴파일러) |
 | 6 (JDK) | 수집, 모든 대시보드 화면, 로그인 정상 (Zulu 6, 1.6.0_119). Java 6은 TLS 1.0만 지원하므로 TLS 1.1 이상이 필요한 HTTPS 대상은 실패 |
 | 5 이하 | 지원하지 않음 (`UnsupportedClassVersionError`. Jetty 8, Guava, Jasper가 Java 6 필요) |
@@ -53,7 +53,7 @@ moana는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽고 `
 | Events / Problems | 최근 점검 결과, 또는 Down과 Slow만. 필터, 50/100/200/전체 페이지 나누기 |
 | Response | 최근 24시간 응답시간 산점도 (PNG, JPEG 저장) |
 | Topology | 호스트별로 묶은 대상 |
-| 인스턴스 | 대상 이름을 누르면 열리는 차트와 점검 기록. From, To 날짜로 기간을 바꿈. httpd는 점검마다 증감 차트와 함께 누적 Total Access, Total Traffic 차트가 있음 |
+| 인스턴스 | 대상 이름을 누르면 열리는 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). httpd는 점검마다 증감 차트와 함께 누적 Total Access, Total Traffic 차트가 있음 |
 
 화면은 브라우저의 밝은 화면, 어두운 화면 설정을 따르고 Theme 버튼으로 바꿀 수 있습니다. 실시간 연결이 끊기면 Overview에 표시하고 스스로 다시 연결합니다.
 
@@ -144,6 +144,8 @@ moana는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽고 `
 | `https` | `http` 대신 `https`로 요청 | 끔 |
 | `insecure` | `https`와 함께: 모든 인증서 허용(자체 서명, 사내 CA) | 끔 |
 
+읽을 수 없는 줄(예: 포트가 숫자가 아님)은 건너뛰고, 시작할 때 `conf/list.conf:<줄 번호> is ignored (...)`로 알려 줍니다. 나머지 줄은 그대로 읽습니다.
+
 예:
 ```
 was:192.168.1.101:8080:/jmon/:TOMCAT_1
@@ -163,6 +165,7 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 ## 버전
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.3.2 | 2026-12-01 | 안정성 수정: 점검 중 오류로 점검이 멈추지 않음, `list.conf`의 읽을 수 없는 줄만 건너뜀, 데이터 조회 기간 검사(400), 깨진 성능 데이터 줄만 건너뜀 |
 | v0.3.1 | 2026-12-01 | `interval.sec`, Overview 게이지와 실시간 차트와 산점도 기능(Y축, 범례, 드래그 선택, PNG와 JPEG 저장), 목록 페이지 나누기와 OS Info 탭과 Read timeout 열, httpd 누적 차트, Total Traffic 2GB 초과 수정 |
 | v0.3.0 | 2026-11-30 | 대시보드 새로 작성, HTTPS 대상, 느림 상태, 선택 로그인, 보안 수정 |
 | v0.2.7 | 2026-11-30 | `-i` 주소로 바인딩, 웹소켓 메시지 중계 차단, 옵션 검증 |

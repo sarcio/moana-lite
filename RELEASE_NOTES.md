@@ -2,6 +2,19 @@
 
 버전 번호는 버그 수정이면 끝자리, 기능이나 동작이 바뀌면 가운데 자리를 올립니다.
 
+## v0.3.4 (2026-12-04)
+
+제품 이름이 moana-lite로 바뀐 데 맞춰 기본 모니터링 이름을 바꾼 버전입니다.
+
+### Changed
+- `mon.name`을 설정하지 않으면 `MOANA` 대신 `moana-lite`를 씁니다. 함께 배포하는 `conf/moana.conf`의 `mon.name`도 `moana-lite`로 바꿨습니다. 이미 `mon.name`을 설정해 쓰고 있다면 바뀌지 않습니다.
+
+### Tested
+- Java 6 (Zulu 6), 7 (Zulu 7), 8 (Temurin 8), 17 (OpenJDK 17.0.17): `mon.name`이 있을 때와 없을 때 모두 콘솔의 `Monitoring Name`과 `/dashboard/state`의 `name`이 `moana-lite`이고, Overview 화면이 열립니다.
+
+### Not tested
+- 수집, 로그인, 로그인 차단은 이 버전에서 다시 확인하지 않았습니다(코드 변경은 기본 이름 하나뿐).
+
 ## v0.3.3 (2026-12-01)
 
 로그인 보호와 로그 파일, 설정 오류 안내를 고친 버전입니다.

@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.3.3)
+Monitor and Alarm (v0.3.4)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -36,7 +36,7 @@ JSP 화면은 실행 중에 컴파일합니다. Java 6, 7에서는 함께 들어
 
 ### 테스트한 Java 버전
 
-v0.3.3은 Java 6, 7, 8, 17에서 확인했습니다(로그인, 로그인 차단, 모든 대시보드 화면, 수집). 아래 표에서 버전을 적지 않은 결과는 v0.3.3 기준입니다. Java 25는 v0.3.3으로 확인하지 않았습니다.
+v0.3.3은 Java 6, 7, 8, 17에서 확인했습니다(로그인, 로그인 차단, 모든 대시보드 화면, 수집). 아래 표에서 버전을 적지 않은 결과는 v0.3.3 기준입니다. v0.3.4는 같은 Java 버전에서 기본 모니터링 이름과 Overview 화면만 다시 확인했습니다. Java 25는 v0.3.3 이후로 확인하지 않았습니다.
 
 | Java | 결과 |
 |---|---|
@@ -81,7 +81,7 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 
 | 키 | 설명 | 기본값 |
 |---|---|---|
-| `mon.name` | 콘솔과 대시보드에 표시할 모니터링 이름 | `MOANA` |
+| `mon.name` | 콘솔과 대시보드에 표시할 모니터링 이름 | `moana-lite` |
 | `interval.sec` | `list.conf`에서 `interval=`을 주지 않은 대상의 점검 주기(초). 3보다 작게 주면 3으로 올림 | `60` |
 | `console.uri.max.length` | 점검 결과 줄(이벤트)에 표시할 URI 최대 길이(넘으면 `...`로 자름) | `20` |
 | `event.console.max.history` | 대시보드 목록에 남길 이벤트, 장애 최대 개수 | `100` |
@@ -216,6 +216,7 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.3.4 | 2026-12-04 | `mon.name`을 설정하지 않았을 때의 기본 이름을 `MOANA`에서 `moana-lite`로 바꿈 |
 | v0.3.3 | 2026-12-01 | 로그인 반복 실패 차단, 로그인 없이 열릴 때 시작 경고, `mon.log`에 점검 결과 기록, httpd 트래픽(B, TB, 빈 스코어보드) 수정, 설정 오류 안내 |
 | v0.3.2 | 2026-12-01 | 안정성 수정: 점검 중 오류로 점검이 멈추지 않음, `list.conf`의 읽을 수 없는 줄만 건너뜀, 데이터 조회 기간 검사(400), 깨진 성능 데이터 줄만 건너뜀 |
 | v0.3.1 | 2026-12-01 | `interval.sec`, Overview 게이지와 실시간 차트와 산점도 기능(Y축, 범례, 드래그 선택, PNG와 JPEG 저장), 목록 페이지 나누기와 OS Info 탭과 Read timeout 열, httpd 누적 차트, Total Traffic 2GB 초과 수정 |

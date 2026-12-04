@@ -1,8 +1,10 @@
-# moana
+# moana-lite
 
 Monitor and Alarm (v0.3.3)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
+
+> 이전 이름은 moana입니다. 파일과 설정 이름(`moana.jar`, `moana.conf`, `-Dmoana.home` 등)은 아직 moana입니다. WebLogic, JEUS, WebSphere 같은 상용 WAS 감시와 알람, 장애 분석이 필요하면 [moana](https://github.com/sarcio/moana)를 쓰십시오.
 
 이 저장소는 배포 파일(`moana.jar`, `jmon.war`와 예시 설정)과 사용 문서를 제공합니다.
 
@@ -28,7 +30,7 @@ Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 �
 
 - Java 6 이상 (Java 5는 지원하지 않음)
 - 내장 Jetty 서버가 쓸 HTTP 포트
-- moana 폴더 아래 데이터를 저장할 디스크 공간
+- moana-lite 폴더 아래 데이터를 저장할 디스크 공간
 
 JSP 화면은 실행 중에 컴파일합니다. Java 6, 7에서는 함께 들어 있는 JDT 컴파일러를, Java 8 이상에서는 JDK의 javac를 씁니다. 그래서 Java 8 이상에서는 JRE가 아니라 **JDK**가 필요합니다.
 
@@ -67,7 +69,7 @@ java -jar moana.jar -s -i 127.0.0.1 -p 8080
 - 대시보드 로그인은 기본으로 꺼져 있고, `-i`를 주지 않으면 모든 인터페이스에서 접속을 받습니다. 아래 `auth.user`, `auth.password`를 설정하거나, `-i 127.0.0.1`로 이 서버에서만 접속하게 하거나, 신뢰할 수 있는 네트워크에서만 사용하세요. 로그인이 없는데 모든 인터페이스(또는 이 서버가 아닌 주소)에서 접속을 받는 상태로 시작하면 시작할 때 경고를 출력합니다.
 - 종료는 `Ctrl+C`(또는 프로세스 종료)로 합니다.
 
-moana는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽고 `data/`, `logs/`에 기록합니다. 다만 `conf/list.conf`와 `logs/`는 항상 실행한 폴더 기준이고, `-Dmoana.home`는 `conf/moana.conf`와 `data/`에만 적용됩니다.
+moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽고 `data/`, `logs/`에 기록합니다. 다만 `conf/list.conf`와 `logs/`는 항상 실행한 폴더 기준이고, `-Dmoana.home`는 `conf/moana.conf`와 `data/`에만 적용됩니다.
 
 시작하면 대상이 한 번에 시작되지 않고 5초 간격으로 하나씩 시작됩니다(Web, App, URL 순). 시작 직후에는 대상별 상태가 순차적으로 표시됩니다.
 
@@ -92,7 +94,7 @@ moana는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽고 `
 |---|---|
 | Up | 대상이 응답함 |
 | Slow | 응답했지만 `slow` 기준보다 느림. 장애 목록에 함께 나옴 |
-| Down | 응답 없음, HTTP 상태 400 이상, 또는 moana가 읽을 수 없는 응답 |
+| Down | 응답 없음, HTTP 상태 400 이상, 또는 moana-lite가 읽을 수 없는 응답 |
 
 #### 로그인
 
@@ -100,31 +102,31 @@ moana는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽고 `
 
 #### HTTPS 대상
 
-대상에 `https` 옵션을 붙입니다. 인증서는 moana를 실행하는 Java의 신뢰 저장소로 확인하며, 자체 서명이나 사내 인증서는 `insecure`를 함께 붙입니다. 오래된 Java는 오래된 TLS만 지원하므로(Java 6은 TLS 1.0, Java 7은 설정해야 TLS 1.2) HTTPS 대상에는 Java 8 이상을 권장합니다.
+대상에 `https` 옵션을 붙입니다. 인증서는 moana-lite를 실행하는 Java의 신뢰 저장소로 확인하며, 자체 서명이나 사내 인증서는 `insecure`를 함께 붙입니다. 오래된 Java는 오래된 TLS만 지원하므로(Java 6은 TLS 1.0, Java 7은 설정해야 TLS 1.2) HTTPS 대상에는 Java 8 이상을 권장합니다.
 
 ### 대상 서버 준비
 
 - Tomcat: `jmon.war`를 Tomcat에 배포합니다(예: `webapps/`에 복사). `/jmon/`으로 서비스되며, 이 주소를 `list.conf`에 씁니다(`was:IP:Port:/jmon/:이름`).
-- Apache HTTP Server: `mod_status`를 켜고 moana 서버에서 읽을 수 있게 허용합니다.
+- Apache HTTP Server: `mod_status`를 켜고 moana-lite 서버에서 읽을 수 있게 허용합니다.
   ```
   <Location /server-status>
       SetHandler server-status
-      Require ip <moana 서버 IP>
+      Require ip <moana-lite 서버 IP>
   </Location>
   ```
-  Apache 2.2는 `Require` 대신 `Order deny,allow`, `Deny from all`, `Allow from <moana 서버 IP>`를 씁니다. 누적 Total Access와 Total Traffic은 `ExtendedStatus On`일 때만 나옵니다.
+  Apache 2.2는 `Require` 대신 `Order deny,allow`, `Deny from all`, `Allow from <moana-lite 서버 IP>`를 씁니다. 누적 Total Access와 Total Traffic은 `ExtendedStatus On`일 때만 나옵니다.
 
 - Nginx: `http_stub_status_module`이 필요합니다(`nginx -V`로 확인).
   ```
   location /nginx_status {
       stub_status;
-      allow <moana 서버 IP>;
+      allow <moana-lite 서버 IP>;
       deny all;
   }
   ```
   Nginx 1.7.5 미만은 `stub_status on;`으로 씁니다.
 
-- URL: 준비할 것이 없습니다. moana가 URL을 요청해 응답을 확인합니다.
+- URL: 준비할 것이 없습니다. moana-lite가 URL을 요청해 응답을 확인합니다.
 
 ### 대상 목록 형식 (list.conf)
 

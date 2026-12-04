@@ -228,6 +228,6 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 
 ## 관련 문서
 
-- [배포 파일](https://github.com/sarcio/moana): `moana.jar`, `jmon.war`와 예시 설정
-- [소스 저장소](https://github.com/sarcio/moana-src)
+- [배포 파일](https://github.com/sarcio/moana-lite): `moana.jar`, `jmon.war`와 예시 설정
+- [소스 저장소](https://github.com/sarcio/moana-lite-src)
 - [릴리스 노트](RELEASE_NOTES.md)

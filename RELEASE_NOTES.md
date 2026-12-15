@@ -2,6 +2,57 @@
 
 버전 번호는 버그 수정이면 끝자리, 기능이나 동작이 바뀌면 가운데 자리를 올립니다.
 
+## v0.4.0 (2026-12-15)
+
+수집하는 값과 화면을 넓힌 버전입니다. Tomcat용 `jmon.war`를 새로 만들었고, Apache HTTP Server와 Nginx는 이미 받던 응답에서 더 많은 값을 읽습니다. 이전 버전에서 올릴 때 기존 `conf/`, `data/`, `logs/`는 그대로 쓸 수 있습니다. Tomcat의 새 값을 보려면 대상 Tomcat의 `jmon.war`도 바꿔 배포합니다.
+
+### Added
+- `jmon.war` 3.00: 서블릿 클래스가 아니라 JSP 하나로 다시 만들었습니다. 같은 파일이 Tomcat 7, 8.5, 9(`javax.servlet`)와 Tomcat 10.1, 11(`jakarta.servlet`)에서 동작합니다. 소스는 소스 저장소의 `jmon/`에 있고 빌드하면 `dist/jmon.war`가 됩니다.
+  - 수집 값 추가: 프로세스 CPU, 시스템 CPU, 시스템 부하, GC 횟수와 시간, 세션 수, JVM 스레드 수, 처리 중인 커넥터 스레드 수, Non-heap, 가동 시간, DB 커넥션 사용 수와 최대 수.
+  - `/jmon/?d=i`: OS 이름, 버전, 아키텍처, 프로세서 수, Java 버전, Tomcat 버전을 JSON으로 돌려줍니다. 목록 화면의 OS Info 탭과 인스턴스 화면의 Info 탭이 이 값으로 채워집니다.
+  - 커넥션 풀: Tomcat 기본 풀(DBCP)과 tomcat-jdbc 풀을 모두 읽습니다. 엔진 이름이 `Catalina`가 아니어도 읽습니다.
+  - 이전 화면(`?d=simple`, `?d=simple&c=iwms`, `?d=full`, `?d=full&s=y`, `?d=info`)은 그대로 있습니다. `?d=info`의 DataSource 표에 풀 이름, 사용 수, 최대 수, 드라이버가 나옵니다.
+- Tomcat 인스턴스 화면: 스레드 사용률, 힙 사용률, 프로세스 CPU, 시스템 CPU, 분당 GC 횟수, 초당 GC 시간, 세션 수, JVM 스레드 수, Non-heap, DB 커넥션 사용 수와 사용률 차트.
+- Apache HTTP Server: 상태 페이지에서 Total Duration, Server uptime, CPU load, Server load, Server MPM, Restart Time과 event MPM의 연결 표(전체, 쓰는 중, keep-alive, 닫는 중)를 읽습니다. 인스턴스 화면에 작업자 사용률, 초당 요청 수, 초당 트래픽, 요청당 평균 처리 시간, CPU, 서버 부하, 연결 수 차트가 생겼습니다.
+- Nginx 인스턴스 화면: 초당 요청 수, 초당 연결 수, 점검 사이에 끊긴 연결 수(`accepts - handled`의 증가), Reading, Writing, Waiting 차트.
+- 서버 재시작 표시: 누적 값이나 가동 시간이 줄어들면 재시작으로 보고, 인스턴스 화면 아래에 그 시각을 알려 줍니다(Tomcat은 `jmon.war` 3.00 필요). 재시작을 사이에 둔 구간은 증감을 계산하지 않습니다.
+- 인스턴스 화면의 Info 탭: Apache는 서버 버전, MPM, 재시작 시각, 가동 시간, Tomcat은 OS와 Java, HTTPS URL은 인증서 만료일과 남은 날짜를 보여 줍니다.
+- `list.conf` 옵션
+  - `busy=<퍼센트>` (`was`, `httpd`): 처리 중인 스레드나 작업자의 비율이 이 값 이상이면 느림(S)으로 표시하고 `Busy 90% (9/10 workers) >= 80%`처럼 알립니다.
+  - `expect=<문자열>` (`url`): 응답 내용에 이 문자열이 없으면 Down으로 표시합니다(`Expected text not found (...)`). 응답의 처음 1MB를 `Content-Type`의 문자셋(없으면 UTF-8)으로 읽어 확인합니다.
+  - `status=<코드>` (`url`): 정상으로 볼 HTTP 상태를 `/`로 구분해 줍니다(예: `status=200/302`, `status=401`). 300번대를 쓰면 리다이렉트를 따라가지 않고 그 응답을 확인합니다. 목록에 없는 상태가 오면 `Unexpected status 200 (OK)`로 Down입니다.
+  - `certDays=<일>` (`url`, `https`): 인증서 만료까지 이 일수 이하로 남으면 느림(S)으로 표시하고 `Certificate expires in 9 days (2026-12-25) <= 30 days`처럼 알립니다.
+- 모르는 옵션(예: `slwo=5`)을 시작할 때 `conf/list.conf:<줄 번호> unknown option is ignored (...)`로 알립니다. 이전에는 아무 말 없이 무시했습니다.
+
+### Changed
+- httpd 인스턴스 화면의 "Requests per check", "Traffic per check" 차트를 "Requests per second", "Traffic per second"로 바꿨습니다. 점검 주기가 다른 대상끼리 비교할 수 있습니다.
+- `list.conf`에서 옵션은 여섯 번째 필드부터 줄 끝까지입니다. `expect=` 값에 콜론을 쓸 수 있게 하려는 것이며, 이전에는 일곱 번째 필드부터 버렸습니다.
+- 이전 `jmon.war`(2.01)는 `?d=i` 요청에 수집 값을 그대로 돌려주어 인스턴스 화면의 OS info 탭에 `mm`, `tt` 같은 값이 나왔습니다. 이제 OS 정보가 아닌 응답은 정보로 쓰지 않습니다.
+- 저장 형식: httpd와 Tomcat의 줄 끝에 값이 더 붙습니다. 이전 줄과 새 줄을 함께 읽을 수 있고, 이전 버전의 moana-lite도 새 파일을 읽습니다.
+
+### Compatibility
+- moana-lite 0.4.0은 이전 `jmon.war`(2.01)와도 동작합니다. 이때 Tomcat의 새 값과 OS 정보는 나오지 않습니다.
+- `jmon.war` 3.00은 이전 moana-lite와도 동작합니다(이전 값은 같은 이름으로 그대로 보냅니다).
+- `jmon.war` 3.00은 Tomcat의 JSP 기능(Jasper)을 씁니다. JSP를 꺼 둔 Tomcat에서는 동작하지 않습니다.
+- `jmon`의 `/jmon/?d=info`와 `/jmon/?d=full&s=y`는 이전처럼 시스템 속성과 스레드 스택을 누구에게나 보여 줍니다. moana-lite 서버에서만 접근하도록 Tomcat에서 막으십시오.
+
+### Tested
+- `tests/verify.py`(32개 검사): Java 8 (Temurin 8), 17, 21, 25에서 모두 통과했습니다. 새 값의 저장, Info, `busy=`, `expect=`, `status=`, `certDays=`(10일 뒤 만료되는 자체 서명 인증서의 HTTPS 서버), 모르는 옵션 안내를 포함합니다.
+- Java 6 (Zulu 6), 7 (OpenJDK 7u211 JRE), 둘 다 Docker: 새 값의 저장, Info, `busy=`, `expect=`, `status=`, 모르는 옵션 안내, Overview와 인스턴스, 목록 화면 열림을 확인했습니다.
+- `jmon.war` 3.00을 실제 Tomcat에 배포해 수집용 JSON, `?d=i`, `?d=simple`, `?d=simple&c=iwms`, `?d=full`, `?d=full&s=y`, `?d=info`를 모두 확인했습니다: Tomcat 7.0.94(Java 7), 7.0.109(Java 8), 8.5.100(Java 8과 Java 21), 9.0.125(Java 25), 10.1.63(Java 25), 11.0.30(Java 25).
+- 커넥션 풀: Tomcat 7, 9, 10.1에 DBCP 풀과 tomcat-jdbc 풀을 하나씩 정의해 이름과 최대 수(33, 44)가 읽히는 것을 확인했습니다.
+- 실제 서버에 moana-lite를 연결해(Java 8) Tomcat 7, 9, 10.1, 11, Apache 2.4.71 event MPM, Nginx의 인스턴스 화면을 Chrome으로 확인했습니다. 차트와 Info 탭이 나오고 콘솔 오류가 없으며, Apache와 Tomcat을 재시작하면 재시작 시각이 표시됩니다.
+
+### Not tested
+- 커넥션 풀의 사용 수는 0인 상태만 확인했습니다(테스트 환경에 DB가 없어 연결을 맺지 못했습니다).
+- 세션 수는 0인 상태만 확인했습니다.
+- 목록 화면의 OS Info 탭은 브라우저로 보지 않았습니다(같은 값을 쓰는 인스턴스 화면의 Info 탭은 확인했습니다).
+- `expect=`의 문자셋 처리는 UTF-8 응답으로만 확인했습니다.
+- `certDays=`와 HTTPS 인증서 만료일은 Java 6, 7에서 확인하지 않았습니다.
+- Tomcat 8.0과 Java 6으로 도는 Tomcat에는 `jmon.war`를 배포해 보지 않았습니다.
+- Apache 2.2의 상태 페이지에서 새 값이 어떻게 나오는지는 확인하지 않았습니다(없는 값은 차트가 나오지 않습니다).
+- 로그인과 모든 대시보드 화면의 전체 점검은 이 버전에서 다시 하지 않았습니다(v0.3.5에서 확인).
+
 ## v0.3.7 (2026-12-15)
 
 수집한 응답을 읽는 부분을 고친 버전입니다. 실제 Apache 2.4.71(event, worker, prefork MPM), Nginx, Tomcat 9, 10.1, 11의 응답으로 확인하며 찾은 문제입니다. 이전 버전에서 jar만 바꾸면 됩니다.

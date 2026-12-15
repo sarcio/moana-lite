@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.3.7)
+Monitor and Alarm (v0.4.0)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -24,6 +24,8 @@ Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 �
 - Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집합니다.
 - 대시보드에서 대상별 상태, 응답시간, 점검 기록을 조회합니다.
 - HTTPS 대상, 느림 기준, 점검 주기, 대시보드 로그인을 설정할 수 있습니다.
+- Tomcat은 CPU, GC, 세션, 커넥션 풀, Apache는 초당 요청 수, 작업자 사용률, CPU, 연결 상태를 차트로 보여 주고, 서버 재시작 시각을 알려 줍니다.
+- URL은 응답 내용, 기대 상태 코드, 인증서 만료일을 확인할 수 있습니다.
 - 별도 DB 없이 `data/`에 데이터를 저장하고 `logs/`에 점검 결과를 기록합니다.
 
 ## 요구사항
@@ -50,7 +52,7 @@ v0.3.5는 Java 6, 7, 8, 17에서 확인했습니다(수집, 모든 대시보드 
 
 ### 지원 대상
 
-- Tomcat 7, 8, 9 (`jmon.war` 배포 필요). Tomcat 10 이상은 지원하지 않습니다(`jmon.war`가 `javax.servlet`용이라 `/jmon/`이 404로 응답합니다).
+- Tomcat 7 이상 (`jmon.war` 배포 필요). 같은 `jmon.war`가 Tomcat 7, 9, 10.1, 11에서 동작합니다.
 - Apache HTTP Server 2.2 이상 (mod_status 필요)
 - Nginx (http_stub_status_module 필요)
 - URL
@@ -107,6 +109,9 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 ### 대상 서버 준비
 
 - Tomcat: `jmon.war`를 Tomcat에 배포합니다(예: `webapps/`에 복사). `/jmon/`으로 서비스되며, 이 주소를 `list.conf`에 씁니다(`was:IP:Port:/jmon/:이름`).
+  - v0.4.0부터 `jmon.war`는 3.00입니다. 이전 `jmon.war`(2.01)를 그대로 두어도 수집은 되지만 CPU, GC, 세션, 커넥션 풀, OS 정보는 나오지 않고 Tomcat 10 이상에서는 동작하지 않습니다. 새 값을 보려면 `jmon.war`를 바꿔 배포합니다.
+  - `jmon`은 누구나 읽을 수 있는 주소입니다. `/jmon/?d=info`는 시스템 속성을, `/jmon/?d=full&s=y`는 스레드 스택을 보여 주므로 moana-lite 서버에서만 접근하게 막으십시오(예: `RemoteAddrValve`).
+  - 주소: `/jmon/`(수집용 JSON), `/jmon/?d=i`(OS, Java, Tomcat 정보 JSON), `/jmon/?d=simple`, `/jmon/?d=full`, `/jmon/?d=full&s=y`, `/jmon/?d=info`(사람이 보는 화면).
 - Apache HTTP Server: `mod_status`를 켜고 moana-lite 서버에서 읽을 수 있게 허용합니다.
   ```
   <Location /server-status>
@@ -144,10 +149,14 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 | `interval=<초>` | 점검 주기. 주면 `moana.conf`의 `interval.sec`보다 우선. 3보다 작게 주면 3으로 올림 | `interval.sec` (60) |
 | `readTimeout=<초>` | 읽기 제한 시간 | `10` |
 | `slow=<ms>` | 응답이 이보다 오래 걸리면 느림으로 표시 | `mon.slow.ms` |
+| `busy=<퍼센트>` | `was`, `httpd`: 처리 중인 스레드나 작업자의 비율이 이 값 이상이면 느림처럼 표시(`Busy 90% (9/10 workers) >= 80%`) | 끔 |
+| `expect=<문자열>` | `url`: 응답 내용에 이 문자열이 없으면 Down(`Expected text not found`). 문자열에 쉼표는 쓸 수 없음. 응답의 처음 1MB만 확인 | 없음 |
+| `status=<코드>` | `url`: 정상으로 볼 HTTP 상태를 `/`로 구분(예: `status=200/302`). 여기에 300번대를 쓰면 리다이렉트를 따라가지 않고 그 응답을 확인 | 400 미만 |
+| `certDays=<일>` | `url`, `https`와 함께: 인증서 만료까지 이 일수 이하로 남으면 느림처럼 표시. 만료일은 옵션 없이도 인스턴스 화면의 Info 탭에 나옴 | 끔 |
 | `https` | `http` 대신 `https`로 요청 | 끔 |
 | `insecure` | `https`와 함께: 모든 인증서 허용(자체 서명, 사내 CA) | 끔 |
 
-읽을 수 없는 줄(예: 포트가 숫자가 아님, 필드가 5개 미만, 알 수 없는 종류인 `NGNIX`)은 건너뛰고, 시작할 때 `conf/list.conf:<줄 번호> is ignored (...)`로 알려 줍니다. 나머지 줄은 그대로 읽습니다. `interval=`을 3보다 작게 준 줄은 3으로 올리고 `conf/list.conf:<줄 번호> interval=0 is below the minimum, using 3 seconds`로 알립니다. 시작할 때 읽은 대상 수와 건너뛴 줄 수를 `N target(s) loaded (...), M line(s) ignored.`로 출력하고, 대상이 하나도 없으면 안내합니다.
+읽을 수 없는 줄(예: 포트가 숫자가 아님, 필드가 5개 미만, 알 수 없는 종류인 `NGNIX`)은 건너뛰고, 시작할 때 `conf/list.conf:<줄 번호> is ignored (...)`로 알려 줍니다. 나머지 줄은 그대로 읽습니다. `interval=`을 3보다 작게 준 줄은 3으로 올리고 `conf/list.conf:<줄 번호> interval=0 is below the minimum, using 3 seconds`로 알립니다. 모르는 옵션(예: `slwo=5`)은 `conf/list.conf:<줄 번호> unknown option is ignored (...)`로 알리고 그 줄의 나머지는 읽습니다. 시작할 때 읽은 대상 수와 건너뛴 줄 수를 `N target(s) loaded (...), M line(s) ignored.`로 출력하고, 대상이 하나도 없으면 안내합니다.
 
 예:
 
@@ -183,11 +192,11 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 | 화면 | 내용 |
 |---|---|
 | Overview | 지금 Down이거나 Slow인 대상(지속 시간 포함), Web, App, URL 가동률 게이지, 실시간 차트, 대상별 타일, 응답시간 산점도, 실시간 점검 결과 |
-| Web / App / URL | 종류별 대상 목록. Status 탭(마지막 결과, 응답시간 통계, 점검 주기, Read timeout, Slow 기준)과 OS Info 탭. 정렬, 필터, 25/50/75/전체 페이지 나누기 |
+| Web / App / URL | 종류별 대상 목록. Status 탭(마지막 결과, 응답시간 통계, 점검 주기, Read timeout, Slow 기준)과 OS Info 탭(OS, 프로세서 수, Java, 서버 버전. `jmon.war` 3.00이 필요). 정렬, 필터, 25/50/75/전체 페이지 나누기 |
 | Events / Problems | 최근 점검 결과, 또는 Down과 Slow만. 필터, 50/100/200/전체 페이지 나누기 |
 | Response | 최근 24시간 응답시간 산점도 (PNG, JPEG 저장) |
 | Topology | 호스트별로 묶은 대상 |
-| 인스턴스 | 대상 이름을 누르면 열리는 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). httpd는 점검마다 증감 차트와 함께 누적 Total Access, Total Traffic 차트가 있음 |
+| 인스턴스 | 대상 이름을 누르면 열리는 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). 대상이 알려 주는 값만 차트로 나옴. Info 탭은 서버 버전, Apache MPM과 재시작 시각, Tomcat의 OS와 Java, HTTPS 인증서 만료일을 보여 줌. 서버가 재시작하면(누적 값이 줄어듦) 화면 아래에 그 시각을 알려 줌 |
 
 화면은 브라우저의 밝은 화면, 어두운 화면 설정을 따르고 Theme 버튼으로 바꿀 수 있습니다. 실시간 연결이 끊기면 Overview에 표시하고, 실시간 차트의 선을 끊어 마지막으로 값을 받은 시각을 보여 주며, 스스로 다시 연결해 새 값이 오면 선을 다시 이어 그립니다.
 
@@ -201,6 +210,17 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 - `PNG`, `JPEG` 버튼은 차트를 이미지 파일로 저장합니다.
 - 실시간 점검 결과 표의 행을 누르면 그 대상의 인스턴스 화면이 새 창으로 열립니다. `Problems only`는 Down과 Slow만 보여줍니다.
 
+인스턴스 화면의 차트는 다음과 같습니다. 누적 값은 점검 사이의 차이를 시간으로 나눠 초당 값으로 보여 주므로, 점검 주기가 다른 대상끼리 비교할 수 있습니다.
+
+| 종류 | 차트 |
+|---|---|
+| Tomcat | 활성 스레드와 사용률, 힙 사용량과 사용률, 응답시간, 프로세스 CPU, 시스템 CPU, 시스템 부하, 분당 GC 횟수, 초당 GC 시간, 세션 수, JVM 스레드 수, Non-heap, DB 커넥션 사용 수와 사용률, 로드한 클래스 수 |
+| Apache HTTP Server | 처리 중 요청, 작업자 사용률, 응답시간, 초당 요청 수, 초당 트래픽, 요청당 평균 처리 시간, CPU, 서버 부하, 연결 수와 쓰는 중, keep-alive, 닫는 중인 연결 수(event MPM), 누적 Total Access와 Total Traffic |
+| Nginx | 활성 연결, 응답시간, 초당 요청 수, 초당 연결 수, 점검 사이에 끊긴 연결 수(`accepts - handled`), Reading, Writing, Waiting |
+| URL | 응답시간 |
+
+Apache의 누적 값, CPU, 부하는 `ExtendedStatus On`일 때 나오고, 연결 수는 event MPM에서만 나옵니다.
+
 #### 이벤트 화면의 `k`
 
 `/dashboard/event`는 `k`가 없거나 `all`이면 전체 이벤트, 그 밖의 값(예: `k=problem`)이면 장애 목록입니다.
@@ -210,12 +230,13 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 - 대시보드 로그인은 기본으로 꺼져 있고, `-i`를 주지 않으면 모든 인터페이스에서 접속을 받습니다.
 - Java 8 이상에서는 JSP 컴파일에 JDK가 필요합니다.
 - 메일이나 메신저 알림, 트랜잭션 추적은 지원하지 않습니다.
-- 수집하려면 대상의 상태 페이지에 접근할 수 있어야 합니다. Tomcat에는 `jmon.war` 배포가 필요하고, Tomcat 10 이상은 지원하지 않습니다.
+- 수집하려면 대상의 상태 페이지에 접근할 수 있어야 합니다. Tomcat에는 `jmon.war` 배포가 필요합니다.
 
 ## 변경 이력
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.4.0 | 2026-12-15 | `jmon.war` 3.00(Tomcat 10, 11 지원, CPU, GC, 세션, 커넥션 풀, OS 정보), Apache의 초당 요청 수, 작업자 사용률, CPU, 연결 상태와 Nginx의 초당 요청 수 차트, 서버 재시작 표시, `busy=`, `expect=`, `status=`, `certDays=` 옵션, 모르는 옵션 안내 |
 | v0.3.7 | 2026-12-15 | 누적 값이 2,147,483,647을 넘으면 httpd와 nginx 대상이 Down이 되던 문제, Apache event와 worker MPM에서 작업자 상태별 수가 틀리던 문제 수정. 값을 읽지 못해도 응답한 대상은 Down으로 표시하지 않음. Tomcat 10 이상 미지원 명시 |
 | v0.3.6 | 2026-12-15 | Apache 2.4.4x의 `server-status`(`workers gracefully restarting` 항목이 있는 형식)를 읽지 못해 httpd 대상이 Down으로 표시되던 문제 수정 |
 | v0.3.5 | 2026-12-14 | `list.conf`의 `interval=`에도 최소 3초 적용, 무시된 줄과 읽은 대상 수 안내, 첫 점검을 최대 5개씩 동시에 시작하고 이후 점검 시각을 분산, Overview 가동률을 점검한 대상 기준으로 계산, 실시간 연결이 끊긴 구간을 차트에 표시, 시작할 때 설정 파일과 로그 경로 출력 |

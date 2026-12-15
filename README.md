@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.3.5)
+Monitor and Alarm (v0.3.6)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -216,6 +216,7 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.3.6 | 2026-12-15 | Apache 2.4.4x의 `server-status`(`workers gracefully restarting` 항목이 있는 형식)를 읽지 못해 httpd 대상이 Down으로 표시되던 문제 수정 |
 | v0.3.5 | 2026-12-14 | `list.conf`의 `interval=`에도 최소 3초 적용, 무시된 줄과 읽은 대상 수 안내, 첫 점검을 최대 5개씩 동시에 시작하고 이후 점검 시각을 분산, Overview 가동률을 점검한 대상 기준으로 계산, 실시간 연결이 끊긴 구간을 차트에 표시, 시작할 때 설정 파일과 로그 경로 출력 |
 | v0.3.4 | 2026-12-04 | `mon.name`을 설정하지 않았을 때의 기본 이름을 `MOANA`에서 `moana-lite`로 바꿈 |
 | v0.3.3 | 2026-12-01 | 로그인 반복 실패 차단, 로그인 없이 열릴 때 시작 경고, `mon.log`에 점검 결과 기록, httpd 트래픽(B, TB, 빈 스코어보드) 수정, 설정 오류 안내 |

@@ -2,6 +2,21 @@
 
 버전 번호는 버그 수정이면 끝자리, 기능이나 동작이 바뀌면 가운데 자리를 올립니다.
 
+## v0.3.6 (2026-12-15)
+
+httpd 점검의 버그를 고친 버전입니다. 이전 버전에서 jar만 바꾸면 됩니다.
+
+### Fixed
+- httpd: Apache 2.4.4x의 `server-status`는 작업 수 줄에 `0 workers gracefully restarting` 항목이 더 들어갑니다(`1 requests currently being processed, 0 workers gracefully restarting, 147 idle workers`). 이 형식을 읽지 못해 `java.lang.NumberFormatException: For input string: "0 workers gracefully restarting, 147"`로 대상이 Down이 되던 문제를 고쳤습니다. 이제 처리 중인 요청 수와 대기 작업자 수를 각 문구 바로 앞의 숫자로 읽으므로 이전 형식과 새 형식을 모두 읽습니다.
+
+### Tested
+- Java 8 (Temurin 8), 17, 21, 25: `tests/verify.py`(14개 검사, Apache 2.4.4x 형식의 httpd 대상 포함). 이전 v0.3.5 jar로는 같은 검사에서 위 오류로 실패합니다.
+- Java 6 (Zulu 6), 7 (OpenJDK 7u211 JRE), 둘 다 Docker: 같은 형식(`Total Duration`이 붙은 `Total Traffic` 줄 포함)의 httpd 대상이 정상(O)입니다.
+- 읽은 값: 새 형식에서 처리 중 1, 전체 148, 이전 형식에서 처리 중 2, 전체 10.
+
+### Not tested
+- 실제 Apache 2.4.4x 서버에는 연결해 보지 않았습니다. 보고된 화면의 응답 형식을 흉내 낸 테스트 서버로 확인했습니다.
+
 ## v0.3.5 (2026-12-14)
 
 설정 오류 안내, 점검 시작과 주기, Overview 표시를 고친 버전입니다. 이전 버전에서 올릴 때 기존 `conf/`, `data/`, `logs/`는 그대로 쓸 수 있고, 아래 Changed의 동작 변화만 확인하면 됩니다.

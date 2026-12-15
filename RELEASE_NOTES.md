@@ -2,6 +2,36 @@
 
 버전 번호는 버그 수정이면 끝자리, 기능이나 동작이 바뀌면 가운데 자리를 올립니다.
 
+## v0.3.7 (2026-12-15)
+
+수집한 응답을 읽는 부분을 고친 버전입니다. 실제 Apache 2.4.71(event, worker, prefork MPM), Nginx, Tomcat 9, 10.1, 11의 응답으로 확인하며 찾은 문제입니다. 이전 버전에서 jar만 바꾸면 됩니다.
+
+### Fixed
+- httpd: `Total accesses`가 2,147,483,647을 넘으면 `java.lang.NumberFormatException`으로 대상이 Down이 되던 문제를 고쳤습니다.
+- nginx: `accepts`, `handled`, `requests` 중 하나가 2,147,483,647을 넘으면 `ParseError (java.lang.NumberFormatException ...)`로 대상이 Down이 되던 문제를 고쳤습니다.
+- httpd, event MPM(Apache 2.4의 기본값): 스코어보드 앞에 표가 있는 형식을 읽지 못해 작업자 상태별 수가 모두 0이던 문제를 고쳤습니다.
+- httpd, worker MPM: 스코어보드의 끝을 찾지 못해 페이지의 나머지 글자까지 세던 문제를 고쳤습니다. 대기 74개인 서버가 101개로 나오고, 0이어야 할 상태가 26, 9, 343처럼 나왔습니다. prefork MPM은 이전에도 맞았습니다.
+
+### Changed
+- 응답한 대상은 값을 읽지 못해도 Down으로 표시하지 않습니다. 상태는 Up(O)으로 두고 메시지에 `OK, figures not read: <이유>`를 보여 주며, 같은 내용을 콘솔에 대상마다 한 번 출력합니다. 이 점검의 값은 저장하지 않고 응답시간만 저장합니다. 해당하는 경우는 다음과 같습니다.
+  - httpd, nginx: 응답에 상태 값이 없음(주소가 상태 페이지가 아닌 경우 등). 이전에는 httpd는 값이 빈 채 정상으로, nginx는 `ParseError (java.lang.NullPointerException)`로 Down이 되어 서로 달랐습니다.
+  - httpd, nginx: 숫자로 읽을 수 없는 줄이 있음.
+  - Tomcat: `jmon` 응답에 `mm`, `mu`, `tt`, `ta` 중 빠진 값이 있음. 이전에는 `ParseError (java.lang.NumberFormatException: For input string: "null")`로 Down이 되었습니다.
+- Tomcat 대상의 응답이 JSON이 아니면 이전처럼 Down입니다(`InvalidResponse (not JSON)`).
+
+### Docs
+- 지원 대상을 "Tomcat 7, 8, 9"로 고쳤습니다. `jmon.war`는 `javax.servlet`용이라 Tomcat 10.1과 11에서는 배포는 되지만 `/jmon/`이 404로 응답합니다(Tomcat 9.0은 정상).
+
+### Tested
+- Java 8 (Temurin 8), 17, 21, 25: `tests/verify.py`(22개 검사). 실제 Apache 2.4.71의 event, worker, prefork MPM과 Nginx에서 받은 상태 페이지(`tests/fixtures/`)를 쓰고, 스코어보드 값은 저장된 값과 페이지에서 직접 센 값을 비교합니다. 이전 v0.3.6 jar로는 같은 검사 중 7개가 실패합니다.
+- Java 6 (Zulu 6), 7 (OpenJDK 7u211 JRE), 둘 다 Docker: 같은 응답으로 상태와 저장된 값(스코어보드, 2,147,483,647을 넘는 누적 값, 값을 읽지 못한 대상의 메시지), Overview 화면 열림을 확인했습니다.
+- 실제 서버(Docker, Java 8): Apache 2.4.71 event, worker, prefork MPM, Nginx, Tomcat 9.0에 연결해 저장된 값이 각 서버의 상태 페이지와 맞는지 확인했습니다(event 대기 74, 처리 중 1, 빈 자리 325).
+
+### Not tested
+- 2,147,483,647을 넘는 누적 값과 값이 빠진 `jmon` 응답은 흉내 낸 응답으로 확인했습니다(실제 서버에서 그 값에 이르게 하지는 않았습니다).
+- Apache 2.2와 Tomcat 7, 8에는 이 버전에서 연결해 보지 않았습니다.
+- 로그인과 모든 대시보드 화면의 전체 점검은 이 버전에서 다시 하지 않았습니다(v0.3.5에서 확인).
+
 ## v0.3.6 (2026-12-15)
 
 httpd 점검의 버그를 고친 버전입니다. 이전 버전에서 jar만 바꾸면 됩니다.

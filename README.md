@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.3.6)
+Monitor and Alarm (v0.3.7)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -50,7 +50,7 @@ v0.3.5는 Java 6, 7, 8, 17에서 확인했습니다(수집, 모든 대시보드 
 
 ### 지원 대상
 
-- Tomcat 7 이상 (`jmon.war` 배포 필요)
+- Tomcat 7, 8, 9 (`jmon.war` 배포 필요). Tomcat 10 이상은 지원하지 않습니다(`jmon.war`가 `javax.servlet`용이라 `/jmon/`이 404로 응답합니다).
 - Apache HTTP Server 2.2 이상 (mod_status 필요)
 - Nginx (http_stub_status_module 필요)
 - URL
@@ -92,9 +92,9 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 
 | 상태 | 뜻 |
 |---|---|
-| Up | 대상이 응답함 |
+| Up | 대상이 응답함. 응답은 했지만 값을 읽지 못하면 Up으로 두고 `OK, figures not read: ...`로 이유를 보여 줍니다(예: 주소가 상태 페이지가 아님). 이때 그 점검의 값은 저장하지 않고 응답시간만 저장합니다 |
 | Slow | 응답했지만 `slow` 기준보다 느림. 장애 목록에 함께 나옴 |
-| Down | 응답 없음, HTTP 상태 400 이상, 또는 moana-lite가 읽을 수 없는 응답 |
+| Down | 응답 없음, HTTP 상태 400 이상, 또는 Tomcat 대상의 응답이 JSON이 아님 |
 
 #### 로그인
 
@@ -210,12 +210,13 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 - 대시보드 로그인은 기본으로 꺼져 있고, `-i`를 주지 않으면 모든 인터페이스에서 접속을 받습니다.
 - Java 8 이상에서는 JSP 컴파일에 JDK가 필요합니다.
 - 메일이나 메신저 알림, 트랜잭션 추적은 지원하지 않습니다.
-- 수집하려면 대상의 상태 페이지에 접근할 수 있어야 합니다. Tomcat에는 `jmon.war` 배포가 필요합니다.
+- 수집하려면 대상의 상태 페이지에 접근할 수 있어야 합니다. Tomcat에는 `jmon.war` 배포가 필요하고, Tomcat 10 이상은 지원하지 않습니다.
 
 ## 변경 이력
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.3.7 | 2026-12-15 | 누적 값이 2,147,483,647을 넘으면 httpd와 nginx 대상이 Down이 되던 문제, Apache event와 worker MPM에서 작업자 상태별 수가 틀리던 문제 수정. 값을 읽지 못해도 응답한 대상은 Down으로 표시하지 않음. Tomcat 10 이상 미지원 명시 |
 | v0.3.6 | 2026-12-15 | Apache 2.4.4x의 `server-status`(`workers gracefully restarting` 항목이 있는 형식)를 읽지 못해 httpd 대상이 Down으로 표시되던 문제 수정 |
 | v0.3.5 | 2026-12-14 | `list.conf`의 `interval=`에도 최소 3초 적용, 무시된 줄과 읽은 대상 수 안내, 첫 점검을 최대 5개씩 동시에 시작하고 이후 점검 시각을 분산, Overview 가동률을 점검한 대상 기준으로 계산, 실시간 연결이 끊긴 구간을 차트에 표시, 시작할 때 설정 파일과 로그 경로 출력 |
 | v0.3.4 | 2026-12-04 | `mon.name`을 설정하지 않았을 때의 기본 이름을 `MOANA`에서 `moana-lite`로 바꿈 |

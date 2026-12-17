@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.4.0)
+Monitor and Alarm (v0.5.0)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -192,11 +192,12 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 | 화면 | 내용 |
 |---|---|
 | Overview | 지금 Down이거나 Slow인 대상(지속 시간 포함), Web, App, URL 가동률 게이지, 실시간 차트, 대상별 타일, 응답시간 산점도, 실시간 점검 결과 |
-| Web / App / URL | 종류별 대상 목록. Status 탭(마지막 결과, 응답시간 통계, 점검 주기, Read timeout, Slow 기준)과 OS Info 탭(OS, 프로세서 수, Java, 서버 버전. `jmon.war` 3.00이 필요). 정렬, 필터, 25/50/75/전체 페이지 나누기 |
+| Web / App / URL | 종류별 대상 목록. Status 탭(마지막 결과, 현재 상태가 이어진 시간(`For`), 응답시간 통계, 점검 주기, Read timeout, Slow 기준, 인증서 남은 일수, 상태를 정하는 옵션(`Rules`))과 OS Info 탭(OS, 프로세서 수, Java, 서버 버전. `jmon.war` 3.00이 필요). 정렬, 필터, 25/50/75/전체 페이지 나누기 |
 | Events / Problems | 최근 점검 결과, 또는 Down과 Slow만. 필터, 50/100/200/전체 페이지 나누기 |
 | Response | 최근 24시간 응답시간 산점도 (PNG, JPEG 저장) |
 | Topology | 호스트별로 묶은 대상 |
-| 인스턴스 | 대상 이름을 누르면 열리는 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). 대상이 알려 주는 값만 차트로 나옴. Info 탭은 서버 버전, Apache MPM과 재시작 시각, Tomcat의 OS와 Java, HTTPS 인증서 만료일을 보여 줌. 서버가 재시작하면(누적 값이 줄어듦) 화면 아래에 그 시각을 알려 줌 |
+| System | moana-lite의 버전, 시작 시각, 실행 시간, Java, 대상 수와 상태별 개수, `list.conf`에서 무시된 줄과 모르는 옵션, 이전 `jmon.war`를 쓰는 Tomcat 대상 안내. 문제가 있으면 모든 화면 머리글에 `list.conf: N problems`가 나옴 |
+| 인스턴스 | 대상 이름을 누르면 열리는 화면. 맨 위에 최신 값 타일(스레드, 힙, CPU, 세션, 커넥션 풀, 초당 요청 수 등)과 상태를 정하는 옵션 안내, 그 아래에 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). 대상이 알려 주는 값만 차트로 나옴. Info 탭은 서버 버전, Apache MPM과 재시작 시각, Tomcat의 OS와 Java, HTTPS 인증서 만료일을 보여 줌. 서버가 재시작하면(누적 값이 줄어듦) 화면 아래에 그 시각을 알려 줌 |
 
 화면은 브라우저의 밝은 화면, 어두운 화면 설정을 따르고 Theme 버튼으로 바꿀 수 있습니다. 실시간 연결이 끊기면 Overview에 표시하고, 실시간 차트의 선을 끊어 마지막으로 값을 받은 시각을 보여 주며, 스스로 다시 연결해 새 값이 오면 선을 다시 이어 그립니다.
 
@@ -236,6 +237,7 @@ Apache의 누적 값, CPU, 부하는 `ExtendedStatus On`일 때 나오고, 연�
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.5.0 | 2026-12-17 | 목록에 상태 지속 시간(`For`), 인증서 남은 일수, 상태를 정하는 옵션(`Rules`) 열, 인스턴스 화면에 요약 타일과 같은 옵션 안내, System 화면과 `list.conf` 문제 배지, 이전 `jmon.war` 교체 안내. 잘린 응답시간 줄 하나 때문에 그 뒤 줄이 모두 빠지던 문제 수정 |
 | v0.4.0 | 2026-12-15 | `jmon.war` 3.00(Tomcat 10, 11 지원, CPU, GC, 세션, 커넥션 풀, OS 정보), Apache의 초당 요청 수, 작업자 사용률, CPU, 연결 상태와 Nginx의 초당 요청 수 차트, 서버 재시작 표시, `busy=`, `expect=`, `status=`, `certDays=` 옵션, 모르는 옵션 안내 |
 | v0.3.7 | 2026-12-15 | 누적 값이 2,147,483,647을 넘으면 httpd와 nginx 대상이 Down이 되던 문제, Apache event와 worker MPM에서 작업자 상태별 수가 틀리던 문제 수정. 값을 읽지 못해도 응답한 대상은 Down으로 표시하지 않음. Tomcat 10 이상 미지원 명시 |
 | v0.3.6 | 2026-12-15 | Apache 2.4.4x의 `server-status`(`workers gracefully restarting` 항목이 있는 형식)를 읽지 못해 httpd 대상이 Down으로 표시되던 문제 수정 |

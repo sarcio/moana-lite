@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.5.7)
+Monitor and Alarm (v0.5.8)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -91,7 +91,7 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 | `mon.stale.sec` | 이 시간(초) 동안 새 점검 결과가 없으면 Topology와 목록에 오래된 결과로 표시. 상태는 바꾸지 않음. 점검 주기와 읽기 제한 시간을 더한 값보다 길게 줌. `0`이면 끔 | `0` |
 | `auth.user`, `auth.password` | 대시보드 로그인. 둘 다 설정했을 때만 켜짐 | 끔 |
 
-모르는 키(예: `mon.slow.mss`)는 시작할 때와 `--check-config`, System 화면에서 알려 줍니다. `event.console.max.history`와 `console.uri.max.length`가 허용 범위를 벗어나면 이유를 출력하고 시작하지 않습니다.
+모르는 키(예: `mon.slow.mss`)는 시작할 때와 `--check-config`, System 화면에서 알려 줍니다. 같은 키를 여러 번 쓰면 마지막 값이 쓰이며, 횟수와 줄 번호를 같은 곳에서 알려 줍니다. `event.console.max.history`와 `console.uri.max.length`가 허용 범위를 벗어나면 이유를 출력하고 시작하지 않습니다.
 
 #### 상태
 
@@ -112,7 +112,7 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 ### 대상 서버 준비
 
 - Tomcat: `jmon.war`를 Tomcat에 배포합니다(예: `webapps/`에 복사). `/jmon/`으로 서비스되며, 이 주소를 `list.conf`에 씁니다(`was:IP:Port:/jmon/:이름`).
-  - v0.4.0부터 `jmon.war`는 3.00입니다. 이전 `jmon.war`(2.01)를 그대로 두어도 수집은 되지만 CPU, GC, 세션, 커넥션 풀, OS 정보는 나오지 않고 Tomcat 10 이상에서는 동작하지 않습니다. 새 값을 보려면 `jmon.war`를 바꿔 배포합니다. v0.5.1부터 `jmon.war`는 3.01이며, 최대값을 모르는 풀이 있을 때의 DB 사용률 수정과 풀의 웹앱 구분이 들어 있습니다. v0.5.3부터는 3.02이며, 웹앱별 세션 수와 일부 웹앱을 읽지 못했을 때의 세션 합계 수정이 들어 있습니다. v0.5.5부터는 3.03이며, 풀을 가상 호스트별로 구분합니다. v0.5.6부터는 3.05이며, 커넥터별 스레드와 GC 종류별 값, 최대값을 모르는 커넥터가 있을 때의 스레드 사용률 수정과 GC 값을 모를 때의 수정이 들어 있습니다.
+  - v0.4.0부터 `jmon.war`는 3.00입니다. 이전 `jmon.war`(2.01)를 그대로 두어도 수집은 되지만 CPU, GC, 세션, 커넥션 풀, OS 정보는 나오지 않고 Tomcat 10 이상에서는 동작하지 않습니다. 새 값을 보려면 `jmon.war`를 바꿔 배포합니다. v0.5.1부터 `jmon.war`는 3.01이며, 최대값을 모르는 풀이 있을 때의 DB 사용률 수정과 풀의 웹앱 구분이 들어 있습니다. v0.5.3부터는 3.02이며, 웹앱별 세션 수와 일부 웹앱을 읽지 못했을 때의 세션 합계 수정이 들어 있습니다. v0.5.5부터는 3.03이며, 풀을 가상 호스트별로 구분합니다. v0.5.6부터는 3.05이며, 커넥터별 스레드와 GC 종류별 값, 최대값을 모르는 커넥터가 있을 때의 스레드 사용률 수정과 GC 값을 모를 때의 수정이 들어 있습니다. v0.5.8부터는 3.06이며, 메모리 풀별 값이 들어 있습니다.
   - `jmon`은 누구나 읽을 수 있는 주소입니다. `/jmon/?d=info`는 시스템 속성을, `/jmon/?d=full&s=y`는 스레드 스택을 보여 주므로 moana-lite 서버에서만 접근하게 막으십시오(예: `RemoteAddrValve`).
   - 주소: `/jmon/`(수집용 JSON), `/jmon/?d=i`(OS, Java, Tomcat 정보 JSON), `/jmon/?d=simple`, `/jmon/?d=full`, `/jmon/?d=full&s=y`, `/jmon/?d=info`(사람이 보는 화면).
 - Apache HTTP Server: `mod_status`를 켜고 moana-lite 서버에서 읽을 수 있게 허용합니다.
@@ -144,6 +144,7 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 ```
 
 - 종류: `was`, `httpd`, `nginx`, `url`
+- Port: 1부터 65535까지. 기본 포트(80, 443)도 적습니다.
 - URI: `httpd`(`/server-status`)와 `nginx`(`/nginx_status`)는 비워 둘 수 있습니다.
 - 옵션(선택): 쉼표로 구분
 
@@ -156,12 +157,13 @@ moana-lite는 실행한 폴더(또는 `-Dmoana.home=/path`)에서 `conf/`를 읽
 | `busy=<퍼센트>` | `was`, `httpd`: 처리 중인 스레드나 작업자의 비율이 이 값 이상이면 느림처럼 표시(`Busy 90% (9/10 workers) >= 80%`). 최대 스레드 수를 알려 주지 않는 커넥터(예: 공유 Executor 사용)가 있는 Tomcat에서는 판정하지 않음(`jmon.war` 3.05) | 끔 |
 | `dropped=<건수>` | `nginx`: 직전 점검 뒤 처리하지 못한 연결(`accepts - handled`)이 이 수 이상 늘면 느림처럼 표시 | 끔 |
 | `expect=<문자열>` | `url`: 응답 내용에 이 문자열이 없으면 Down(`Expected text not found`). 문자열에 쉼표는 쓸 수 없음. 응답의 처음 1MB만 확인 | 없음 |
+| `charset=<이름>` | `url`, `expect=`와 함께: 응답을 이 문자셋으로 읽음(예: `charset=EUC-KR`). 응답 헤더의 문자셋보다 우선 | 헤더의 문자셋, 없으면 UTF-8 |
 | `status=<코드>` | `url`: 정상으로 볼 HTTP 상태를 `/`로 구분(예: `status=200/302`). 여기에 300번대를 쓰면 리다이렉트를 따라가지 않고 그 응답을 확인 | 400 미만 |
 | `certDays=<일>` | `url`, `https`와 함께: 인증서 만료까지 이 일수 이하로 남으면 느림처럼 표시. 만료일은 옵션 없이도 인스턴스 화면의 Info 탭에 나옴 | 끔 |
 | `https` | `http` 대신 `https`로 요청 | 끔 |
 | `insecure` | `https`와 함께: 모든 인증서 허용(자체 서명, 사내 CA) | 끔 |
 
-읽을 수 없는 줄(예: 포트가 숫자가 아님, 필드가 5개 미만, 알 수 없는 종류인 `NGNIX`)은 건너뛰고, 시작할 때 `conf/list.conf:<줄 번호> is ignored (...)`로 알려 줍니다. 나머지 줄은 그대로 읽습니다. `interval=`을 3보다 작게 준 줄은 3으로 올리고 `conf/list.conf:<줄 번호> interval=0 is below the minimum, using 3 seconds`로 알립니다. 모르는 옵션(예: `slwo=5`)은 `conf/list.conf:<줄 번호> unknown option is ignored (...)`로 알리고 그 줄의 나머지는 읽습니다. 대상 종류에 쓰이지 않는 옵션(예: `nginx`의 `expect=`)도 줄 번호와 함께 알립니다. 시작할 때 읽은 대상 수와 건너뛴 줄 수를 `N target(s) loaded (...), M line(s) ignored.`로 출력하고, 대상이 하나도 없으면 안내합니다.
+읽을 수 없는 줄(예: 포트가 1부터 65535까지의 숫자가 아님, 필드가 5개 미만, 알 수 없는 종류인 `NGNIX`)은 건너뛰고, 시작할 때 `conf/list.conf:<줄 번호> is ignored (...)`로 알려 줍니다. 나머지 줄은 그대로 읽습니다. `interval=`을 3보다 작게 준 줄은 3으로 올리고 `conf/list.conf:<줄 번호> interval=0 is below the minimum, using 3 seconds`로 알립니다. 모르는 옵션(예: `slwo=5`)은 `conf/list.conf:<줄 번호> unknown option is ignored (...)`로 알리고 그 줄의 나머지는 읽습니다. 대상 종류에 쓰이지 않는 옵션(예: `nginx`의 `expect=`)도 줄 번호와 함께 알립니다. 한 대상에 같은 옵션을 여러 번 쓰면 마지막 값이 쓰이며, 횟수와 줄 번호를 알립니다. 시작할 때 읽은 대상 수와 건너뛴 줄 수를 `N target(s) loaded (...), M line(s) ignored.`로 출력하고, 대상이 하나도 없으면 안내합니다.
 
 예:
 
@@ -185,7 +187,7 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 | `-s`, `--server` | 내장 Jetty 웹 서버(대시보드) 시작 |
 | `-i`, `--ip` | 수신 IP 주소 (기본: 모든 인터페이스) |
 | `-p`, `--port` | 수신 포트, 1~65535 (기본 `80`) |
-| `--check-config` | 감시를 시작하지 않고 `conf/moana.conf`와 `conf/list.conf`만 읽어 유효한 대상 수, 무시되는 줄, 모르는 키, `moana.conf`의 적용값을 알려 주고 종료. 모든 줄이 유효하면 종료 코드 0, `list.conf`를 읽지 못하거나, 무시되는 줄이 있거나, `moana.conf` 값이 허용 범위를 벗어나면 1. 대상에 접속하거나 포트를 열거나 `data/`, `logs/`를 만들지 않음 |
+| `--check-config` | 감시를 시작하지 않고 `conf/moana.conf`와 `conf/list.conf`만 읽어 유효한 대상 수, 무시되는 줄, 모르는 키, 여러 번 쓴 키와 옵션, `moana.conf`의 적용값을 알려 주고 종료. 모든 줄이 유효하면 종료 코드 0, `list.conf`를 읽지 못하거나, 무시되는 줄이 있거나, `moana.conf` 값이 허용 범위를 벗어나면 1. 대상에 접속하거나 포트를 열거나 `data/`, `logs/`를 만들지 않음 |
 | `-d`, `--debug` | 디버그 출력 |
 | `-dl`, `--debuglevel` | 디버그 레벨 (0 이상). `-d`와 함께 줄 때만 쓰이고, `-d`만 주면 1 |
 
@@ -199,11 +201,11 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 |---|---|
 | Overview | 지금 Down이거나 Slow인 대상(지속 시간 포함), Web, App, URL 가동률 게이지, 실시간 차트, 대상별 타일, 응답시간 산점도, 실시간 점검 결과 |
 | Web / App / URL | 종류별 대상 목록. Status 탭(마지막 결과, 현재 상태가 이어진 시간(`For`), 마지막 점검 일시(`Checked`), 응답시간 통계, 점검 주기, Read timeout, Slow 기준, 인증서 남은 일수, 상태를 정하는 옵션(`Rules`))과 OS Info 탭(OS, 프로세서 수, Java, 서버 버전. `jmon.war` 3.00이 필요). 정렬, 필터(Up, Slow, Down, Waiting으로도 찾음), 25/50/75/전체 페이지 나누기 |
-| Events / Problems | 최근 점검 결과, 또는 Down과 Slow만. 필터(Up, Slow, Down으로도 찾음), 50/100/200/전체 페이지 나누기. `Day`에서 날짜를 고르면 그날의 기록을 파일에서 최신순 200건씩 읽고, 필터와 Time, Elapsed 정렬은 그날 전체에 적용. 넘겨 보는 동안 쌓인 새 기록은 `Reload`를 누르면 나옴. 행을 누르면 그 날짜로 인스턴스 화면이 열림 |
+| Events / Problems | 최근 점검 결과, 또는 Down과 Slow만. 필터(Up, Slow, Down으로도 찾음), 50/100/200/전체 페이지 나누기. `Day`에서 날짜를 고르면 그날의 기록을 파일에서 최신순 200건씩 읽고, 필터와 Time, Elapsed 정렬은 그날 전체에 적용. 넘겨 보는 동안 쌓인 새 기록은 `Reload`를 누르면 나옴. `CSV`를 누르면 필터에 맞는 그날 전체를 상태, 사유와 함께 현재 정렬 순서로 저장. 행을 누르면 그 날짜로 인스턴스 화면이 열림 |
 | Response | 최근 24시간 응답시간 산점도 (PNG, JPEG 저장). From, To로 구간을 정해 점검 시각, 종류, 응답시간, 대상 이름과 식별자를 CSV로 저장(범례에서 숨긴 종류는 제외). `Target`으로 대상 하나만 볼 수 있고, 끌어서 선택하거나 `Select`에 구간과 응답시간 범위를 입력하면 대상 이름과 인스턴스 화면 링크가 나옴 |
 | Topology | 호스트별로 묶은 대상. `Only hosts with Down or Slow targets`를 켜면 Down이나 Slow 대상이 있는 호스트만 보여 줌. `stale=`을 정한 대상은 새 결과가 그 시간 동안 없으면 점선 테두리와 `Old 3m 1s`로 표시. 상태를 불러오지 못하면 마지막으로 응답받은 시각을 알려 줌 |
-| System | moana-lite의 버전, 시작 시각, 실행 시간, Java, 대상 수와 상태별 개수, `list.conf`에서 무시된 줄과 모르거나 쓰이지 않는 옵션, 이전 `jmon.war`를 쓰는 Tomcat 대상 안내. 문제가 있으면 모든 화면 머리글에 `list.conf: N problems`가 나옴. `moana.conf`의 모르는 키도 알려 줌. 성능, 응답시간, 이벤트, 장애 기록을 파일에 쓰지 못하면 마지막 저장 시각과 연속 실패 횟수를 보여 줌 |
-| 인스턴스 | 대상 이름을 누르면 열리는 화면. 맨 위에 최신 값 타일(스레드, 힙, CPU, 세션, 커넥션 풀, 초당 요청 수 등)과 상태를 정하는 옵션 안내, 그 아래에 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). 여러 날을 조회하면 기록이 없는 날짜를 알려 줌. 점검 기록 표는 기간 전체를 100/250/500행씩 보여 줌. Tomcat은 DB 풀을 골라 풀별 사용 수와 사용률을 볼 수 있고(`jmon.war` 3.01), Sessions 차트에서 웹앱을 골라 볼 수 있음(`jmon.war` 3.02). 이름이 같은 풀은 가상 호스트로 구분함(`jmon.war` 3.03). 커넥터별 스레드와 GC 종류별 횟수, 시간도 골라 볼 수 있음(`jmon.war` 3.05). URL의 점검 기록에는 당시 판정과 사유가 나옴. 대상이 알려 주는 값만 차트로 나옴. Info 탭은 서버 버전, Apache MPM과 재시작 시각, Tomcat의 OS와 Java, HTTPS 인증서 만료일을 보여 줌. Tomcat은 정보를 읽은 시각이나 실패 원인이 함께 나오고 `Read server information again`으로 다시 읽을 수 있음(최소 10초 간격). 서버가 재시작하면(누적 값이 줄어듦) 화면 아래에 그 시각을 알려 줌 |
+| System | moana-lite의 버전, 시작 시각, 실행 시간, Java, 대상 수와 상태별 개수, `list.conf`에서 무시된 줄과 모르거나 쓰이지 않는 옵션, 이전 `jmon.war`를 쓰는 Tomcat 대상 안내. 문제가 있으면 모든 화면 머리글에 `list.conf: N problems`가 나옴. `moana.conf`의 모르는 키와 여러 번 쓴 키도 알려 줌. 성능, 응답시간, 이벤트, 장애 기록을 파일에 쓰지 못하면 마지막 저장 시각과 연속 실패 횟수를 보여 줌 |
+| 인스턴스 | 대상 이름을 누르면 열리는 화면. 맨 위에 최신 값 타일(스레드, 힙, CPU, 세션, 커넥션 풀, 초당 요청 수 등)과 상태를 정하는 옵션 안내, 그 아래에 차트와 점검 기록. From, To 날짜로 기간을 바꿈(최대 366일). 여러 날을 조회하면 기록이 없는 날짜를 알려 줌. 점검 기록 표는 기간 전체를 100/250/500행씩 보여 줌. Tomcat은 DB 풀을 골라 풀별 사용 수와 사용률을 볼 수 있고(`jmon.war` 3.01), Sessions 차트에서 웹앱을 골라 볼 수 있음(`jmon.war` 3.02). 이름이 같은 풀은 가상 호스트로 구분함(`jmon.war` 3.03). 커넥터별 스레드와 GC 종류별 횟수, 시간도 골라 볼 수 있음(`jmon.war` 3.05). 메모리 풀을 고르면 사용량과 확보량, 최대값이 있으면 사용률이 나옴(`jmon.war` 3.06). URL의 점검 기록에는 당시 판정과 사유가 나옴. 대상이 알려 주는 값만 차트로 나옴. Info 탭은 서버 버전, Apache MPM과 재시작 시각, Tomcat의 OS와 Java, HTTPS 인증서 만료일을 보여 줌. Tomcat은 정보를 읽은 시각이나 실패 원인이 함께 나오고 `Read server information again`으로 다시 읽을 수 있음(최소 10초 간격). 서버가 재시작하면(누적 값이 줄어듦) 화면 아래에 그 시각을 알려 줌 |
 
 화면은 브라우저의 밝은 화면, 어두운 화면 설정을 따르고 Theme 버튼으로 바꿀 수 있습니다. 실시간 연결이 끊기면 Overview에 표시하고, 실시간 차트의 선을 끊어 마지막으로 값을 받은 시각을 보여 주며, 스스로 다시 연결해 새 값이 오면 선을 다시 이어 그립니다.
 
@@ -243,6 +245,7 @@ Apache의 누적 값, CPU, 부하는 `ExtendedStatus On`일 때 나오고, 연�
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.5.8 | 2026-12-24 | Tomcat 메모리 풀 이력(`jmon.war` 3.06), 날짜별 Events와 Problems의 CSV 저장, `url` 대상의 `charset=` 옵션, 여러 번 쓴 키와 옵션 안내. gzip 응답에서 `expect=` 문자열을 찾지 못하던 문제, Tomcat이 알려 주지 않은 시스템 부하가 0이나 직전 값으로 기록되던 문제, 허용 범위를 벗어난 포트를 받던 문제, 세로줄이 있는 이름과 URI를 날짜별로 찾지 못하던 문제 수정 |
 | v0.5.7 | 2026-12-24 | Overview의 실시간 점검 결과 표를 멈추는 `Pause table` 버튼. 이력을 읽는 동안 끝난 점검이 빠지거나 산점도에 두 번 그려지던 문제, 늦게 온 상태 응답이 새 결과를 되돌리던 문제 수정 |
 | v0.5.6 | 2026-12-24 | Tomcat 커넥터별 스레드와 GC 종류별 이력(`jmon.war` 3.05), Info 탭의 다시 읽기, Apache 작업자 상태별 추이, `dropped=`와 `stale=` 옵션, `moana.conf`의 모르는 키 안내, 기록이 없는 날짜와 모든 기록의 저장 실패 표시. Tomcat의 204와 3xx 응답을 정상으로 보던 문제, 읽지 못한 값이 0이나 직전 값으로 기록되던 문제, 진행 중인 점검이 통계에 섞이던 문제, 긴 이벤트 행이 서로 섞이던 문제, 일광절약시간 전환 때 조회에서 점검이 빠지던 문제 등 수정 |
 | v0.5.5 | 2026-12-23 | Response의 대상 이름 기록과 대상별 조회, 날짜별 Events와 Problems의 하루 전체 정렬, 목록의 `Checked` 열, URL 점검 기록의 판정과 사유, 쓰이지 않는 옵션 안내, 가상 호스트별 DB 풀 구분(`jmon.war` 3.03). 이벤트를 넘겨 보는 동안 행이 반복되던 문제, 상태명으로 검색되지 않던 문제, 자정 무렵 Response의 날짜 오류, 지난달 응답시간이 오늘 기록에 섞이던 문제, 만료된 인증서 경고가 풀리던 문제 등 수정 |

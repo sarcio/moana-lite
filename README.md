@@ -1,6 +1,6 @@
 # moana-lite
 
-Monitor and Alarm (v0.5.15)
+Monitor and Alarm (v0.5.16)
 
 Tomcat, Apache HTTP Server, Nginx, URL의 상태와 응답시간을 수집해 대시보드로 보여주는 모니터링 도구입니다. Apache HTTP Server와 Nginx는 상태 페이지를 읽고, Tomcat은 `jmon.war`를 배포해 수집합니다.
 
@@ -211,7 +211,7 @@ url:www.moana.sarc.io.test:443:/:MOANA_WWW:https,slow=3000
 | `-p`, `--port` | 수신 포트, 1~65535 (기본 `80`) |
 | `--check-config` | 감시를 시작하지 않고 `conf/moana.conf`와 `conf/list.conf`만 읽어 유효한 대상 수, 무시되는 줄, 모르는 키, 여러 번 쓴 키와 옵션, `moana.conf`의 적용값을 알려 주고 종료. 모든 줄이 유효하면 종료 코드 0, `list.conf`를 읽지 못하거나, 무시되는 줄이 있거나, `moana.conf` 값이 허용 범위를 벗어나거나, 이스케이프나 UTF-8 바이트가 잘못되면 1. 대상에 접속하거나 포트를 열거나 `data/`, `logs/`를 만들지 않음 |
 | `--show-targets` | `--check-config`와 같은 검사를 하고, 대상마다 실제로 적용되는 주기, 제한 시간, 기준과 그 값의 출처를 표로 출력. URI와 `expect=` 문자열은 출력하지 않음 |
-| `--fail-on-warning` | `--check-config`나 `--show-targets`와 함께: 경고만 있어도 종료 코드 1 |
+| `--fail-on-warning` | `--check-config`나 `--show-targets`와 함께: 경고만 있어도 종료 코드 1. 종류, 이름, URL이 같은 대상을 두 번 적은 것도 경고(v0.5.16부터) |
 | `--format json` | `--check-config`나 `--show-targets`와 함께: 결과를 JSON 하나로 출력. `format`(형식 버전), `result`(종료 코드와 건수), `files`, `diagnostics`(분류 코드, 파일, 줄), `settings`, `--show-targets`면 `targets` |
 | `--preview-cleanup` | 보관 일수가 지난 파일을 지우지 않고 알려 주고 종료. 앞으로 7일 동안 새로 지날 파일도 날짜별로 알려 줌. `list.conf`를 함께 읽음. 모두 읽었으면 종료 코드 0, 아니면 1 |
 | `--compare-days <목록>` | `--preview-cleanup`과 함께: 보관 일수를 바꿨을 때 지울 파일 수와 용량을 현재 설정과 비교. 쉼표로 최대 20가지(예: `7,perf=30,perf=7+event=0`). 숫자만 쓰면 모든 종류에 적용하고, `0`은 무제한 |
@@ -305,6 +305,7 @@ scrape_configs:
 
 | 버전 | 날짜 | 내용 |
 |---|---|---|
+| v0.5.16 | 2026-12-31 | 같은 대상을 두 번 적으면 줄 번호와 함께 경고(`--fail-on-warning`에서는 실패). 같은 대상의 줄을 더하거나 빼면 이전 성능 이력이 화면에서 빠지던 문제, 이름이 같은 두 URL의 이력이 드물게 섞이던 문제 수정 |
 | v0.5.15 | 2026-12-31 | jmon 스택 화면의 상태별 보기, 이름과 호출 검색, 텍스트 파일 저장(`jmon.war` 3.21), `keep.hold` 구간별 파일 수와 용량, `/metrics`의 설정 파일 상태와 인증서 확인 시각. 접근할 수 없는 폴더의 설정 파일을 삭제된 것으로 표시하던 문제 수정 |
 | v0.5.14 | 2026-12-30 | 기간별 가동률을 비교하는 Availability 화면, 계획 점검 시간(`maintenance`), 가동률에서 빠진 점검을 보여 주는 Checks left out 화면, Prometheus 형식의 `/metrics`, 앞으로 7일의 파일 정리 예정. Overview가 Nginx의 유휴 연결까지 처리 중 요청으로 더하던 문제, 끊긴 Nginx 응답의 숫자를 잘라 읽던 문제, 교착 상태 스레드 수가 실제보다 많던 문제(`jmon.war` 3.20), 정리가 다른 파일을 제품 파일로 볼 수 있던 문제 수정 |
 | v0.5.13 | 2026-12-29 | Periods의 사유 검색에 처음 일치한 점검의 시각, 사유, 일치한 점검 수 표시(`First match`). 일광절약시간이 끝나 시계가 한 시간 되돌아가는 날에 긴 점검 공백을 연속 장애로 합치던 문제 수정 |
